@@ -27,9 +27,13 @@ function App() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-veto-bg">
       <Navigation currentPage={currentPage} onPageChange={setCurrentPage} />
-      <main>{renderPage()}</main>
+      <main className="ml-64 min-h-screen transition-all duration-normal" id="main-content">
+        <div className="p-6 max-w-7xl mx-auto">
+          {renderPage()}
+        </div>
+      </main>
     </div>
   );
 }

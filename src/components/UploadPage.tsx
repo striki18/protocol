@@ -96,19 +96,21 @@ export function UploadPage({ onDocumentsChange }: { onDocumentsChange: (docs: Do
   const totalSize = documents.reduce((sum, d) => sum + d.fileSize, 0);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-8">
-      <header className="mb-8">
-        <h1 className="text-2xl font-semibold text-gray-900">Upload Documents</h1>
-        <p className="text-gray-600 mt-1">
+    <div className="space-y-6">
+      {/* Page Header */}
+      <header className="veto-page-header">
+        <h1 className="veto-page-title">Upload Documents</h1>
+        <p className="veto-page-description">
           Provide documents relating to a vendor/service relationship. Supported formats: PDF, DOCX, XLSX, CSV, EML, MSG, ZIP, TXT
         </p>
       </header>
 
+      {/* Drop Zone */}
       <div
-        className={`border-2 border-dashed rounded-lg p-8 transition-colors ${
+        className={`veto-panel p-8 text-center transition-all duration-fast ${
           dragActive
-            ? 'border-blue-500 bg-blue-50'
-            : 'border-gray-300 hover:border-gray-400'
+            ? 'border-veto-accent bg-veto-accent-light/10'
+            : 'hover:border-veto-border-hover'
         }`}
         onDragEnter={handleDrag}
         onDragOver={handleDrag}
@@ -124,81 +126,76 @@ export function UploadPage({ onDocumentsChange }: { onDocumentsChange: (docs: Do
           className="hidden"
           id="file-upload"
         />
-        <div className="text-center">
-          <svg
-            className="mx-auto h-12 w-12 text-gray-400"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-            aria-hidden="true"
+        <svg
+          className="mx-auto w-12 h-12 text-veto-text-muted mb-3"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={1.5}
+            d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"
+          />
+        </svg>
+        <p className="text-veto-text-secondary">
+          Drag and drop files here, or
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            className="text-veto-accent hover:text-veto-accent-hover font-medium underline ml-1"
           >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={1.5}
-              d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"
-            />
-          </svg>
-          <p className="mt-2 text-gray-600">
-            Drag and drop files here, or
-            <button
-              type="button"
-              onClick={() => fileInputRef.current?.click()}
-              className="text-blue-600 hover:text-blue-700 font-medium underline"
-            >
-              browse
-            </button>
-          </p>
-          <p className="mt-1 text-sm text-gray-500">
-            Multiple files and ZIP archives supported. Maximum file size: 100MB per file.
-          </p>
-        </div>
+            browse
+          </button>
+        </p>
+        <p className="mt-2 text-sm text-veto-text-muted">
+          Multiple files and ZIP archives supported. Maximum file size: 100MB per file.
+        </p>
       </div>
 
-      {documents.length > 0 && (
-        <section className="mt-8">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-medium text-gray-900">
-              Documents ({documents.length} file{documents.length !== 1 ? 's' : ''})
-            </h2>
-            <span className="text-sm text-gray-500">Total: {formatFileSize(totalSize)}</span>
+      {/* Documents List */}
+      {documents.length > 0 ? (
+        <section className="animate-in">
+          <div className="veto-section-header">
+            <div>
+              <h2 className="veto-section-title">Documents ({documents.length} file{documents.length !== 1 ? 's' : ''})</h2>
+              <p className="veto-section-description">Total size: {formatFileSize(totalSize)}</p>
+            </div>
           </div>
-          <div className="border border-gray-200 rounded-lg overflow-hidden">
-            <table className="w-full text-left">
-              <thead className="bg-gray-50 border-b border-gray-200">
+          <div className="veto-panel overflow-hidden">
+            <table className="veto-table">
+              <thead>
                 <tr>
-                  <th className="px-4 py-3 text-xs font-semibold text-gray-600 uppercase tracking-wider">File Name</th>
-                  <th className="px-4 py-3 text-xs font-semibold text-gray-600 uppercase tracking-wider">Type</th>
-                  <th className="px-4 py-3 text-xs font-semibold text-gray-600 uppercase tracking-wider">Size</th>
-                  <th className="px-4 py-3 text-xs font-semibold text-gray-600 uppercase tracking-wider">Status</th>
-                  <th className="px-4 py-3 text-xs font-semibold text-gray-600 uppercase tracking-wider">Uploaded</th>
-                  <th className="px-4 py-3 text-xs font-semibold text-gray-600 uppercase tracking-wider"></th>
+                  <th className="w-64">File Name</th>
+                  <th className="w-32">Type</th>
+                  <th className="w-32">Size</th>
+                  <th className="w-40">Status</th>
+                  <th className="w-48">Uploaded</th>
+                  <th className="w-24 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-200">
+              <tbody className="divide-y divide-veto-border/50">
                 {documents.map((doc) => (
-                  <tr key={doc.id} className="hover:bg-gray-50">
-                    <td className="px-4 py-3 text-sm text-gray-900 font-mono truncate max-w-xs" title={doc.fileName}>
+                  <tr key={doc.id}>
+                    <td className="font-mono text-veto-text-primary truncate max-w-xs" title={doc.fileName}>
                       {doc.fileName}
                     </td>
-                    <td className="px-4 py-3 text-sm text-gray-600">
-                      <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-700">
-                        {doc.fileType}
-                      </span>
+                    <td>
+                      <span className="veto-badge veto-badge-neutral">{doc.fileType}</span>
                     </td>
-                    <td className="px-4 py-3 text-sm text-gray-600 font-mono">{formatFileSize(doc.fileSize)}</td>
-                    <td className="px-4 py-3 text-sm">
-                      <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-green-100 text-green-700">
-                        {doc.status}
-                      </span>
+                    <td className="font-mono text-veto-text-secondary">{formatFileSize(doc.fileSize)}</td>
+                    <td>
+                      <span className="veto-badge veto-badge-success">{doc.status}</span>
                     </td>
-                    <td className="px-4 py-3 text-sm text-gray-600">
+                    <td className="text-veto-text-secondary">
                       {doc.uploadedAt.toLocaleDateString()} {doc.uploadedAt.toLocaleTimeString()}
                     </td>
-                    <td className="px-4 py-3 text-right">
+                    <td className="text-right">
                       <button
                         onClick={() => removeDocument(doc.id)}
-                        className="text-gray-400 hover:text-red-600 text-sm font-medium"
+                        className="veto-btn-ghost veto-btn-sm text-veto-text-muted hover:text-veto-error hover:bg-veto-error-bg/10"
                         aria-label={`Remove ${doc.fileName}`}
                       >
                         Remove
@@ -210,11 +207,13 @@ export function UploadPage({ onDocumentsChange }: { onDocumentsChange: (docs: Do
             </table>
           </div>
         </section>
-      )}
-
-      {documents.length === 0 && (
-        <div className="mt-8 text-center text-gray-500">
-          <p>No documents uploaded yet.</p>
+      ) : (
+        <div className="veto-empty">
+          <svg className="veto-empty-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+          </svg>
+          <p className="veto-empty-title">No documents uploaded yet</p>
+          <p className="veto-empty-description">Drag and drop files above or click browse to get started</p>
         </div>
       )}
     </div>

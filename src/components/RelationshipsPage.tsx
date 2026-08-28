@@ -1,950 +1,599 @@
-import { useState, useEffect } from 'react';
-import type { 
-  RelationshipType, 
-  RelationshipCategory, 
-  DocumentRelationship, 
-  ContractFamily,
-  EcosystemCategory,
-  EcosystemItem,
-  Vendor,
-  ToolProductService,
-  DocumentCollection
-} from '../types';
+import { useEffect, useState } from 'react';
+import type { EcosystemCategory } from '../types';
+import { TwoPanelWorkspace } from './TwoPanelWorkspace';
+
+// ===== TYPE DEFINITIONS =====
+
+interface RelationshipType {
+  id: string;
+  name: string;
+  description: string;
+  category: string;
+  inverseOf?: string;
+  symmetric?: boolean;
+  temporal?: boolean;
+  transitive?: boolean;
+}
+
+interface RelationshipCategory {
+  id: string;
+  name: string;
+  description: string;
+}
+
+interface DocumentRelationship {
+  id: string;
+  relationshipType: string;
+  sourceDocumentId: string;
+  targetDocumentId: string;
+  confidence: number;
+  status: 'inferred' | 'confirmed' | 'rejected';
+  evidence: string;
+  effectiveFrom?: string;
+  createdAt: string;
+}
+
+interface ContractFamilyMember {
+  documentId: string;
+  documentName: string;
+  documentType: string;
+}
+
+interface ContractFamily {
+  id: string;
+  name: string;
+  description: string;
+  members: ContractFamilyMember[];
+  relationships: DocumentRelationship[];
+}
 
 interface RelationshipsData {
   relationshipTypes: RelationshipType[];
   categories: RelationshipCategory[];
 }
 
-// Helper functions
-function getCategoryName(relationshipsData: RelationshipsData | null, categoryId: string): string {
-  const category = relationshipsData?.categories.find(c => c.id === categoryId);
-  return category?.name || categoryId;
-}
+// ===== UTILITY FUNCTIONS =====
 
-function getRelationshipLabel(relationshipsData: RelationshipsData | null, typeId: string): string {
-  const rel = relationshipsData?.relationshipTypes.find(r => r.id === typeId);
-  return rel?.label || typeId;
-}
+const getRelationshipLabel = (data: RelationshipsData, typeId: string) => {
+  const type = data.relationshipTypes.find(t => t.id === typeId);
+  return type?.name || typeId;
+};
 
-function getDocumentName(contractFamily: ContractFamily | null, docId: string): string {
-  const member = contractFamily?.members.find(m => m.documentId === docId);
-  return member?.documentName || docId;
-}
+const getDocumentName = (family: ContractFamily, docId: string) => {
+  const doc = family.members.find(m => m.documentId === docId);
+  return doc?.documentName || docId;
+};
 
-function formatStatus(status: string): string {
-  const statusMap: Record<string, string> = {
-    'asserted': 'ASSERTED',
-    'established': 'ESTABLISHED',
-    'inferred': 'INFERRED',
-    'uncertain': 'UNCERTAIN',
-    'disputed': 'DISPUTED'
-  };
-  return statusMap[status] || status.toUpperCase();
-}
+// ===== COMPONENT: RelationshipInspector =====
 
-function getStatusColor(status: string): string {
-  const colors: Record<string, string> = {
-    'asserted': 'bg-green-100 text-green-800',
-    'established': 'bg-blue-100 text-blue-800',
-    'inferred': 'bg-yellow-100 text-yellow-800',
-    'uncertain': 'bg-gray-100 text-gray-800',
-    'disputed': 'bg-red-100 text-red-800'
-  };
-  return colors[status] || 'bg-gray-100 text-gray-800';
-}
-
-// ===== RELATIONSHIP TYPES VIEW =====
-
-function RelationshipTypesView({ relationshipTypes, categories, getCategoryName }: { 
-  relationshipTypes: RelationshipType[]; 
-  categories: RelationshipCategory[];
-  getCategoryName: (id: string) => string;
+function RelationshipInspector({
+  relationship,
+  getRelationshipLabel,
+  getDocumentName,
+  onClose
+}: {
+  relationship: DocumentRelationship;
+  getRelationshipLabel: (id: string) => string;
+  getDocumentName: (id: string) => string;
+  onClose: () => void;
 }) {
-  const [filterCategory, setFilterCategory] = useState<string | 'all'>('all');
-  const [search, setSearch] = useState('');
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+      <div className="bg-white rounded-xl shadow-xl max-w-2xl w-full max-h-[80vh] overflow-y-auto">
+        <div className="p-4 border-b border-veto-border flex justify-between items-start">
+          <h2 className="veto-panel-title">Relationship Details</h2>
+          <button onClick={onClose} className="veto-btn veto-btn-ghost veto-btn-sm" aria-label="Close">
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+        <div className="p-4 space-y-4">
+          <div>
+            <label className="veto-label">Type</label>
+            <p className="veto-text-primary mt-1">{getRelationshipLabel(relationship.relationshipType)}</p>
+            <p className="veto-text-muted text-sm mt-0.5">{relationship.relationshipType}</p>
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label className="veto-label">Source Document</label>
+              <p className="veto-text-primary mt-1">{getDocumentName(relationship.sourceDocumentId)}</p>
+              <p className="veto-text-muted text-sm mt-0.5">{relationship.sourceDocumentId}</p>
+            </div>
+            <div>
+              <label className="veto-label">Target Document</label>
+              <p className="veto-text-primary mt-1">{getDocumentName(relationship.targetDocumentId)}</p>
+              <p className="veto-text-muted text-sm mt-0.5">{relationship.targetDocumentId}</p>
+            </div>
+          </div>
+          <div>
+            <label className="veto-label">Confidence</label>
+            <div className="flex items-center gap-3 mt-1">
+              <div className="flex-1 h-2 bg-veto-bg-elevated rounded-full overflow-hidden">
+                <div 
+                  className="h-full bg-veto-accent rounded-full" 
+                  style={{ width: `${Math.round(relationship.confidence * 100)}%` }}
+                ></div>
+              </div>
+              <span className="veto-text-secondary font-mono text-sm">{Math.round(relationship.confidence * 100)}%</span>
+            </div>
+          </div>
+          <div>
+            <label className="veto-label">Status</label>
+            <span className={`veto-badge veto-badge-sm ${
+              relationship.status === 'confirmed' ? 'veto-badge-success' :
+              relationship.status === 'rejected' ? 'veto-badge-error' :
+              'veto-badge-primary'
+            }`}>
+              {relationship.status}
+            </span>
+          </div>
+          <div>
+            <label className="veto-label">Evidence</label>
+            <p className="veto-text-secondary mt-1 text-sm">{relationship.evidence}</p>
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label className="veto-label">Effective From</label>
+              <p className="veto-text-secondary mt-1 text-sm">
+                {relationship.effectiveFrom ? new Date(relationship.effectiveFrom).toLocaleDateString() : '—'}
+              </p>
+            </div>
+            <div>
+              <label className="veto-label">Created</label>
+              <p className="veto-text-secondary mt-1 text-sm">
+                {relationship.createdAt ? new Date(relationship.createdAt).toLocaleDateString() : '—'}
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
 
-  const filteredTypes = relationshipTypes.filter(rt => {
-    const matchesCategory = filterCategory === 'all' || rt.category === filterCategory;
-    const matchesSearch = rt.id.toLowerCase().includes(search.toLowerCase()) ||
-      rt.label.toLowerCase().includes(search.toLowerCase()) ||
-      rt.description.toLowerCase().includes(search.toLowerCase());
-    return matchesCategory && matchesSearch;
-  });
+// ===== COMPONENT: RelationshipTypesView =====
 
-  const categoriesWithCounts = categories.map(cat => ({
-    ...cat,
-    count: relationshipTypes.filter(rt => rt.category === cat.id).length
-  }));
-
+function RelationshipTypesView({
+  relationshipTypes,
+  categories
+}: {
+  relationshipTypes: RelationshipType[];
+  categories: RelationshipCategory[];
+}) {
+  
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
-        <div>
-          <h2 className="text-xl font-semibold text-gray-900">Relationship Types</h2>
-          <p className="text-sm text-gray-500">
-            {relationshipTypes.length} relationship types across {categories.length} categories
-          </p>
+      {categories.map(category => {
+        const typesInCategory = relationshipTypes.filter(t => t.category === category.id);
+        if (typesInCategory.length === 0) return null;
+        
+        return (
+          <details key={category.id} className="veto-panel" open>
+            <summary className="veto-panel-header cursor-pointer flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <span className="veto-badge veto-badge-primary">{category.name}</span>
+                <span className="veto-text-muted text-sm">{typesInCategory.length} types</span>
+              </div>
+              <svg className="w-5 h-5 text-veto-text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 5l7 7-7 7" />
+              </svg>
+            </summary>
+            <div className="veto-panel-content p-4 space-y-3">
+              {typesInCategory.map(type => (
+                <div key={type.id} className="veto-panel p-4 border-l-4 border-veto-accent">
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="flex-1 min-w-0">
+                      <h4 className="veto-text-primary font-medium">{type.name}</h4>
+                      <p className="veto-text-muted text-sm mt-1">{type.description}</p>
+                      <div className="flex flex-wrap gap-2 mt-3">
+                        {type.inverseOf && (
+                          <span className="veto-badge veto-badge-neutral veto-badge-xs">Inverse: {type.inverseOf}</span>
+                        )}
+                        {type.symmetric && <span className="veto-badge veto-badge-success veto-badge-xs">Symmetric</span>}
+                        {type.temporal && <span className="veto-badge veto-badge-primary veto-badge-xs">Temporal</span>}
+                        {type.transitive && <span className="veto-badge veto-badge-neutral veto-badge-xs">Transitive</span>}
+                      </div>
+                    </div>
+                    <span className="veto-text-muted font-mono text-xs">{type.id}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </details>
+        );
+      })}
+    </div>
+  );
+}
+
+// ===== COMPONENT: ContractFamiliesView =====
+
+function ContractFamiliesView({
+  contractFamily,
+  getRelationshipLabel,
+  getDocumentName,
+  onRelationshipSelect
+}: {
+  contractFamily: ContractFamily;
+  getRelationshipLabel: (id: string) => string;
+  getDocumentName: (id: string) => string;
+  onRelationshipSelect: (rel: DocumentRelationship) => void;
+}) {
+  return (
+    <div className="space-y-6">
+      <div className="veto-panel p-4">
+        <div className="flex items-center justify-between mb-4">
+          <div>
+            <h2 className="veto-panel-title">{contractFamily.name}</h2>
+            <p className="veto-text-muted text-sm">{contractFamily.description}</p>
+          </div>
+          <span className="veto-badge veto-badge-primary">{contractFamily.members.length} documents</span>
         </div>
-        <div className="flex flex-col sm:flex-row gap-3">
-          <input
-            type="text"
-            placeholder="Search relationship types..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent w-full sm:w-64"
-          />
-          <select
-            value={filterCategory}
-            onChange={(e) => setFilterCategory(e.target.value)}
-            className="px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-          >
-            <option value="all">All Categories</option>
-            {categoriesWithCounts.map(cat => (
-              <option key={cat.id} value={cat.id}>
-                {cat.name} ({cat.count})
-              </option>
-            ))}
-          </select>
+        
+        <div className="space-y-2">
+          {contractFamily.members.map(member => (
+            <div key={member.documentId} className="veto-panel p-3 flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <span className="veto-badge veto-badge-neutral veto-badge-sm font-mono">{member.documentType}</span>
+                <span className="veto-text-primary font-medium">{member.documentName}</span>
+                <span className="veto-text-muted text-sm font-mono">{member.documentId}</span>
+              </div>
+            </div>
+          ))}
         </div>
       </div>
 
-      <div className="overflow-x-auto">
-        <table className="min-w-full divide-y divide-gray-200">
-          <thead className="bg-gray-50">
-            <tr>
-              <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
-              <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Label</th>
-              <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Description</th>
-              <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Category</th>
-              <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Source Types</th>
-              <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Target Types</th>
-              <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Directional</th>
-              <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Material</th>
-            </tr>
-          </thead>
-          <tbody className="bg-white divide-y divide-gray-200">
-            {filteredTypes.map(rt => (
-              <tr key={rt.id} className="hover:bg-gray-50">
-                <td className="px-4 py-3 text-sm font-mono text-gray-900">{rt.id}</td>
-                <td className="px-4 py-3 text-sm font-medium text-gray-900">{rt.label}</td>
-                <td className="px-4 py-3 text-sm text-gray-600 max-w-xs truncate" title={rt.description}>
-                  {rt.description}
-                </td>
-                <td className="px-4 py-3 text-sm">
-                  <span className="px-2 py-0.5 text-xs font-medium rounded-full bg-blue-100 text-blue-800">
-                    {getCategoryName(rt.category)}
-                  </span>
-                </td>
-                <td className="px-4 py-3 text-sm text-gray-500 max-w-xs truncate" title={rt.sourceTypes.join(', ')}>
-                  {rt.sourceTypes.length > 5 ? rt.sourceTypes.slice(0, 5).join(', ') + '...' : rt.sourceTypes.join(', ')}
-                </td>
-                <td className="px-4 py-3 text-sm text-gray-500 max-w-xs truncate" title={rt.targetTypes.join(', ')}>
-                  {rt.targetTypes.length > 5 ? rt.targetTypes.slice(0, 5).join(', ') + '...' : rt.targetTypes.join(', ')}
-                </td>
-                <td className="px-4 py-3 text-sm text-center">
-                  {rt.directional ? (
-                    <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-green-100 text-green-800">
-                      → Directional
-                    </span>
-                  ) : (
-                    <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-800">
-                      ↔ Bidirectional
-                    </span>
-                  )}
-                </td>
-                <td className="px-4 py-3 text-sm text-center">
-                  {rt.material ? (
-                    <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-red-100 text-red-800">
-                      Material
-                    </span>
-                  ) : (
-                    <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-800">
-                      Non-material
-                    </span>
-                  )}
-                </td>
+      <div className="veto-panel p-4">
+        <h3 className="veto-panel-title mb-4">Relationships ({contractFamily.relationships.length})</h3>
+        <div className="space-y-2 overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="border-b border-veto-border text-left text-veto-text-muted">
+                <th className="pb-2 pr-4 font-medium">Type</th>
+                <th className="pb-2 pr-4 font-medium">Source → Target</th>
+                <th className="pb-2 pr-4 font-medium">Confidence</th>
+                <th className="pb-2 pr-4 font-medium">Status</th>
+                <th className="pb-2 font-medium">Actions</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {contractFamily.relationships.map(rel => (
+                <tr key={rel.id} className="border-b border-veto-border/50 hover:bg-veto-bg-elevated/50 cursor-pointer" onClick={() => onRelationshipSelect(rel)}>
+                  <td className="py-2 pr-4">
+                    <span className="veto-badge veto-badge-primary veto-badge-xs">{getRelationshipLabel(rel.relationshipType)}</span>
+                  </td>
+                  <td className="py-2 pr-4 veto-text-secondary">
+                    {getDocumentName(rel.sourceDocumentId)} → {getDocumentName(rel.targetDocumentId)}
+                  </td>
+                  <td className="py-2 pr-4">
+                    <div className="flex items-center gap-2">
+                      <div className="flex-1 h-1.5 bg-veto-bg-elevated rounded-full overflow-hidden max-w-xs">
+                        <div 
+                          className="h-full bg-veto-accent rounded-full" 
+                          style={{ width: `${Math.round(rel.confidence * 100)}%` }}
+                        ></div>
+                      </div>
+                      <span className="veto-text-muted font-mono text-xs">{Math.round(rel.confidence * 100)}%</span>
+                    </div>
+                  </td>
+                  <td className="py-2 pr-4">
+                    <span className={`veto-badge veto-badge-sm ${
+                      rel.status === 'confirmed' ? 'veto-badge-success' :
+                      rel.status === 'rejected' ? 'veto-badge-error' :
+                      'veto-badge-primary'
+                    }`}>
+                      {rel.status}
+                    </span>
+                  </td>
+                  <td className="py-2">
+                    <button className="veto-btn veto-btn-ghost veto-btn-sm" onClick={(e) => { e.stopPropagation(); onRelationshipSelect(rel); }}>
+                      Inspect
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ===== COMPONENT: DocumentGraphView =====
+
+function DocumentGraphView({
+  contractFamily,
+  getRelationshipLabel,
+  getDocumentName,
+  getAllRelationshipsForDocument,
+  selectedDocumentId,
+  onDocumentSelect
+}: {
+  contractFamily: ContractFamily;
+  getRelationshipLabel: (id: string) => string;
+  getDocumentName: (id: string) => string;
+  getAllRelationshipsForDocument: (docId: string) => DocumentRelationship[];
+  selectedDocumentId: string | null;
+  onDocumentSelect: (id: string | null) => void;
+}) {
+  const getConnectedDocs = (docId: string) => {
+    const rels = getAllRelationshipsForDocument(docId);
+    return new Set(rels.flatMap(r => [r.sourceDocumentId, r.targetDocumentId]));
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="veto-panel p-4">
+        <h3 className="veto-panel-title mb-4">Document Relationship Graph</h3>
+        <p className="veto-text-muted text-sm mb-4">
+          Click a document to highlight its connections. {contractFamily.members.length} documents, {contractFamily.relationships.length} relationships.
+        </p>
+        
+        <div className="flex flex-wrap gap-2">
+          {contractFamily.members.map(member => {
+            const isSelected = selectedDocumentId === member.documentId;
+            const connected = selectedDocumentId ? getConnectedDocs(selectedDocumentId).has(member.documentId) : false;
+            
+            return (
+              <button
+                key={member.documentId}
+                onClick={() => onDocumentSelect(isSelected ? null : member.documentId)}
+                className={`veto-btn veto-btn-sm transition-all ${
+                  isSelected 
+                    ? 'veto-btn-primary ring-2 ring-veto-accent ring-offset-2'
+                    : connected 
+                      ? 'veto-btn-secondary ring-1 ring-veto-accent/50'
+                      : 'veto-btn-ghost opacity-50'
+                }`}
+              >
+                <span className="font-mono text-xs mr-1">{member.documentType}</span>
+                {member.documentName}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
-      {filteredTypes.length === 0 && (
-        <div className="text-center py-12 text-gray-500">
-          No relationship types match your filters.
+      {selectedDocumentId && (
+        <div className="veto-panel p-4">
+          <h4 className="veto-panel-title mb-4">Connections for: {getDocumentName(selectedDocumentId)}</h4>
+          <div className="space-y-2">
+            {getAllRelationshipsForDocument(selectedDocumentId).map(rel => {
+              const isSource = rel.sourceDocumentId === selectedDocumentId;
+              const otherDocId = isSource ? rel.targetDocumentId : rel.sourceDocumentId;
+              const otherDocName = getDocumentName(otherDocId);
+              
+              return (
+                <div key={rel.id} className="veto-panel p-3 flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <span className={`veto-badge veto-badge-sm ${
+                      isSource ? 'veto-badge-primary' : 'veto-badge-neutral'
+                    }`}>
+                      {isSource ? '→' : '←'} {getRelationshipLabel(rel.relationshipType)}
+                    </span>
+                    <span className="veto-text-primary font-medium">{otherDocName}</span>
+                  </div>
+                  <div className="flex items-center gap-3 text-sm">
+                    <span className="veto-text-muted font-mono">{Math.round(rel.confidence * 100)}%</span>
+                    <span className={`veto-badge veto-badge-xs ${
+                      rel.status === 'confirmed' ? 'veto-badge-success' :
+                      rel.status === 'rejected' ? 'veto-badge-error' :
+                      'veto-badge-primary'
+                    }`}>
+                      {rel.status}
+                    </span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         </div>
       )}
     </div>
   );
 }
 
-// ===== CONTRACT FAMILIES VIEW =====
+// ===== COMPONENT: EcosystemInventoryView =====
 
-function ContractFamiliesView({ 
-  contractFamily, 
-  getRelationshipLabel, 
-  getDocumentName,
-  onRelationshipSelect 
-}: { 
-  contractFamily: ContractFamily;
-  getRelationshipLabel: (typeId: string) => string;
-  getDocumentName: (docId: string) => string;
-  onRelationshipSelect: (rel: DocumentRelationship) => void;
-}) {
+function EcosystemInventoryView({ contractFamily }: { contractFamily: ContractFamily }) {
+  const docTypes = [...new Set(contractFamily.members.map(m => m.documentType))].sort();
+  
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-xl font-semibold text-gray-900">Contract Families</h2>
-        <p className="text-sm text-gray-500 mt-1">
-          Mock contract family for demonstration purposes only
-        </p>
-      </div>
-
-      <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
-        <div className="px-6 py-4 border-b border-gray-200 bg-gray-50">
-          <h3 className="text-lg font-semibold text-gray-900">{contractFamily.name}</h3>
-          <p className="text-sm text-gray-600 mt-1">{contractFamily.description}</p>
-          <div className="flex gap-4 mt-2 text-sm text-gray-500">
-            <span>{contractFamily.members.length} documents</span>
-            <span>{contractFamily.relationships.length} relationships</span>
-          </div>
+      <div className="veto-panel p-4">
+        <div className="flex items-center justify-between mb-4">
+          <h3 className="veto-panel-title">Ecosystem Inventory</h3>
+          <span className="veto-badge veto-badge-primary">{contractFamily.members.length} documents</span>
         </div>
-
-        <div className="p-6">
-          <h4 className="font-medium text-gray-900 mb-4">Documents in Family</h4>
-          <div className="space-y-2">
-            {contractFamily.members.map(member => (
-              <div key={member.documentId} className="flex items-center gap-4 p-3 bg-gray-50 rounded border border-gray-200">
-                <span className="font-mono text-sm text-gray-900 w-32">{member.documentName}</span>
-                <span className="px-2 py-0.5 text-xs font-medium rounded-full bg-blue-100 text-blue-800">
-                  {member.documentType}
-                </span>
-              </div>
-            ))}
-          </div>
-
-          <h4 className="font-medium text-gray-900 mb-4 mt-6">Relationships</h4>
-          <div className="space-y-2">
-            {contractFamily.relationships.map(rel => (
-              <div 
-                key={rel.id} 
-                className="flex items-center gap-4 p-3 bg-gray-50 rounded border border-gray-200 cursor-pointer hover:bg-gray-100 transition-colors"
-                onClick={() => onRelationshipSelect(rel)}
-              >
-                <span className="font-mono text-sm text-gray-900 w-48 truncate">
-                  {getDocumentName(rel.sourceDocumentId)}
-                </span>
-                <span className="px-2 py-0.5 text-xs font-medium rounded-full bg-blue-100 text-blue-800">
-                  {getRelationshipLabel(rel.relationshipType)}
-                </span>
-                <span className="font-mono text-sm text-gray-900 w-48 truncate">
-                  {getDocumentName(rel.targetDocumentId)}
-                </span>
-                <span className={`px-2 py-0.5 text-xs font-medium rounded-full ${getStatusColor(rel.status)}`}>
-                  {formatStatus(rel.status)}
-                </span>
-                <span className="text-sm text-gray-500 ml-auto">
-                  Confidence: {(rel.confidence * 100).toFixed(0)}%
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      <div className="p-4 bg-yellow-50 border border-yellow-200 rounded-lg text-sm text-yellow-800">
-        <strong>Note:</strong> All relationships shown are mock relationships for demonstration purposes only. 
-        They do not represent actual extracted evidence from real documents. The actual system will derive 
-        relationship instances from evidence.
-      </div>
-    </div>
-  );
-}
-
-// ===== DOCUMENT GRAPH VIEW =====
-
-function DocumentGraphView({ 
-  contractFamily, 
-  getRelationshipLabel, 
-  getDocumentName,
-  getRelationshipsForDocument,
-  getAllRelationshipsForDocument,
-  selectedDocumentId,
-  onDocumentSelect
-}: { 
-  contractFamily: ContractFamily;
-  getRelationshipLabel: (typeId: string) => string;
-  getDocumentName: (docId: string) => string;
-  getRelationshipsForDocument: (docId: string, asSource: boolean) => DocumentRelationship[];
-  getAllRelationshipsForDocument: (docId: string) => DocumentRelationship[];
-  selectedDocumentId: string | null;
-  onDocumentSelect: (docId: string | null) => void;
-}) {
-  // Find the root document (MSA typically)
-  const rootMember = contractFamily.members.find(m => m.documentType === 'msa') || contractFamily.members[0];
-
-  const renderDocumentTree = (docId: string, depth: number = 0, visited: Set<string> = new Set()) => {
-    if (visited.has(docId)) return null;
-    visited.add(docId);
-
-    const member = contractFamily.members.find(m => m.documentId === docId);
-    if (!member) return null;
-
-    const outgoingRels = getRelationshipsForDocument(docId, true);
-    const isSelected = selectedDocumentId === docId;
-
-    return (
-      <div key={docId} className="relative">
-        <div 
-          className={`flex items-center gap-2 p-2 rounded cursor-pointer transition-colors ${
-            isSelected ? 'bg-blue-50 border border-blue-200' : 'hover:bg-gray-50'
-          }`}
-          onClick={() => onDocumentSelect(docId)}
-          style={{ paddingLeft: `${depth * 24}px` }}
-        >
-          <span className="font-mono text-sm font-medium text-gray-900">{member.documentName}</span>
-          <span className="px-1.5 py-0.5 text-xs font-medium rounded bg-gray-100 text-gray-700">
-            {member.documentType}
-          </span>
-        </div>
-
-        {outgoingRels.length > 0 && (
-          <div className="ml-4 border-l border-gray-200 pl-2">
-            {outgoingRels.map(rel => (
-              <div key={rel.id} className="mb-2">
-                <div className="flex items-center gap-2 text-sm">
-                  <span className="text-gray-400">├─</span>
-                  <span className="px-1.5 py-0.5 text-xs font-medium rounded bg-blue-100 text-blue-800">
-                    {getRelationshipLabel(rel.relationshipType)}
-                  </span>
-                  <span className="font-mono text-gray-900">
-                    {getDocumentName(rel.targetDocumentId)}
-                  </span>
-                  <span className={`px-1.5 py-0.5 text-xs font-medium rounded ${getStatusColor(rel.status)}`}>
-                    {formatStatus(rel.status)}
-                  </span>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-    );
-  };
-
-  return (
-    <div className="space-y-6">
-      <div>
-        <h2 className="text-xl font-semibold text-gray-900">Document Graph</h2>
-        <p className="text-sm text-gray-500 mt-1">
-          Hierarchical view of document relationships within the contract family
-        </p>
-      </div>
-
-      <div className="bg-white border border-gray-200 rounded-lg p-6">
-        <div className="mb-4 p-3 bg-gray-50 rounded border border-gray-200">
-          <h3 className="font-medium text-gray-900">Contract Family: {contractFamily.name}</h3>
-          <p className="text-sm text-gray-600 mt-1">
-            Click on a document to select it. Click on a relationship to inspect details.
-          </p>
-        </div>
-
-        <div className="space-y-2">
-          {renderDocumentTree(rootMember.documentId)}
-          
-          {/* Render other documents not connected to root */}
-          {contractFamily.members
-            .filter(m => m.documentId !== rootMember.documentId)
-            .map(member => {
-              const allRels = getAllRelationshipsForDocument(member.documentId);
-              const isTargetOnly = allRels.length > 0 && allRels.every(r => r.targetDocumentId === member.documentId);
-              if (isTargetOnly) {
-                return renderDocumentTree(member.documentId);
-              }
-              return null;
-            })}
-        </div>
-      </div>
-
-      <div className="p-4 bg-yellow-50 border border-yellow-200 rounded-lg text-sm text-yellow-800">
-        <strong>Note:</strong> This is a simplified hierarchical representation. A full graph visualization 
-        would show all connections including cross-references. All relationships shown are mock relationships 
-        for demonstration purposes only.
-      </div>
-    </div>
-  );
-}
-
-// ===== RELATIONSHIP INSPECTOR =====
-
-function RelationshipInspector({ 
-  relationship, 
-  getRelationshipLabel, 
-  getDocumentName,
-  onClose 
-}: { 
-  relationship: DocumentRelationship;
-  getRelationshipLabel: (typeId: string) => string;
-  getDocumentName: (docId: string) => string;
-  onClose: () => void;
-}) {
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 p-4">
-      <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-        <div className="p-6 border-b border-gray-200 flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-gray-900">Relationship Inspector</h2>
-          <button
-            onClick={onClose}
-            className="text-gray-400 hover:text-gray-600 text-2xl leading-none"
-            aria-label="Close"
-          >
-            ×
-          </button>
-        </div>
-
-        <div className="p-6 space-y-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="sm:col-span-2">
-              <label className="block text-xs font-medium text-gray-500 uppercase tracking-wider mb-1">SOURCE</label>
-              <p className="font-mono text-sm text-gray-900">{getDocumentName(relationship.sourceDocumentId)}</p>
-            </div>
-
-            <div className="sm:col-span-2">
-              <label className="block text-xs font-medium text-gray-500 uppercase tracking-wider mb-1">RELATIONSHIP</label>
-              <p className="font-medium text-gray-900">{getRelationshipLabel(relationship.relationshipType)}</p>
-              <p className="text-xs text-gray-500 font-mono">{relationship.relationshipType}</p>
-            </div>
-
-            <div className="sm:col-span-2">
-              <label className="block text-xs font-medium text-gray-500 uppercase tracking-wider mb-1">TARGET</label>
-              <p className="font-mono text-sm text-gray-900">{getDocumentName(relationship.targetDocumentId)}</p>
-            </div>
-
-            <div>
-              <label className="block text-xs font-medium text-gray-500 uppercase tracking-wider mb-1">STATUS</label>
-              <span className={`inline-flex px-2 py-1 text-sm font-medium rounded ${getStatusColor(relationship.status)}`}>
-                {formatStatus(relationship.status)}
-              </span>
-            </div>
-
-            <div>
-              <label className="block text-xs font-medium text-gray-500 uppercase tracking-wider mb-1">CONFIDENCE</label>
-              <div className="flex items-center gap-2">
-                <div className="flex-1 h-2 bg-gray-200 rounded overflow-hidden">
-                  <div 
-                    className="h-full bg-blue-500" 
-                    style={{ width: `${relationship.confidence * 100}%` }}
-                  ></div>
-                </div>
-                <span className="text-sm font-mono text-gray-900 w-16 text-right">
-                  {(relationship.confidence * 100).toFixed(0)}%
-                </span>
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-xs font-medium text-gray-500 uppercase tracking-wider mb-1">EFFECTIVE FROM</label>
-              <p className="font-mono text-sm text-gray-900">{relationship.effectiveFrom || '—'}</p>
-            </div>
-
-            <div>
-              <label className="block text-xs font-medium text-gray-500 uppercase tracking-wider mb-1">EFFECTIVE TO</label>
-              <p className="font-mono text-sm text-gray-900">{relationship.effectiveTo || '—'}</p>
-            </div>
-
-            <div>
-              <label className="block text-xs font-medium text-gray-500 uppercase tracking-wider mb-1">CREATED AT</label>
-              <p className="font-mono text-sm text-gray-900">{relationship.createdAt}</p>
-            </div>
-
-            <div className="sm:col-span-2">
-              <label className="block text-xs font-medium text-gray-500 uppercase tracking-wider mb-1">EVIDENCE</label>
-              <p className="text-sm text-gray-600 bg-gray-50 p-3 rounded border border-gray-200 font-mono">
-                {relationship.evidence}
-              </p>
-            </div>
-
-            {relationship.sourceClauseRef && (
-              <div className="sm:col-span-2">
-                <label className="block text-xs font-medium text-gray-500 uppercase tracking-wider mb-1">SOURCE CLAUSE REF</label>
-                <p className="font-mono text-sm text-gray-900">{relationship.sourceClauseRef}</p>
-              </div>
-            )}
-
-            {relationship.targetClauseRef && (
-              <div className="sm:col-span-2">
-                <label className="block text-xs font-medium text-gray-500 uppercase tracking-wider mb-1">TARGET CLAUSE REF</label>
-                <p className="font-mono text-sm text-gray-900">{relationship.targetClauseRef}</p>
-              </div>
-            )}
-          </div>
-
-          <div className="pt-4 border-t border-gray-200 p-4 bg-yellow-50 border border-yellow-200 rounded-lg text-sm text-yellow-800">
-            <strong>Important:</strong> This is a mock relationship for demonstration purposes only. 
-            It does not represent actual extracted evidence from real documents. The actual system will 
-            derive relationship instances from evidence.
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// ===== ECOSYSTEM INVENTORY VIEW =====
-
-function EcosystemInventoryView({ 
-  contractFamily
-}: { 
-  contractFamily: ContractFamily;
-}) {
-  // Build ecosystem categories matching the specification
-  const ecosystemCategories: EcosystemCategory[] = [
-    {
-      id: 'contractual',
-      name: 'Contractual',
-      description: 'Core contractual agreements governing the vendor relationship',
-      expectedDocumentTypes: ['msa', 'order_form', 'sow', 'amendment', 'dpa', 'sla', 'terms_of_service', 'addendum', 'exhibit', 'schedule'],
-      order: 1
-    },
-    {
-      id: 'commercial',
-      name: 'Commercial',
-      description: 'Pricing, billing, and commercial terms',
-      expectedDocumentTypes: ['quote', 'pricing_schedule', 'invoice', 'receipt', 'credit_note', 'purchase_order', 'payment_terms', 'fee_schedule'],
-      order: 2
-    },
-    {
-      id: 'lifecycle',
-      name: 'Lifecycle',
-      description: 'Renewal, termination, and lifecycle communications',
-      expectedDocumentTypes: ['renewal_notice', 'cancellation_notice', 'termination_notice', 'email', 'correspondence', 'notice_of_change', 'expiration_notice'],
-      order: 3
-    },
-    {
-      id: 'operational',
-      name: 'Operational',
-      description: 'Delivery, acceptance, usage, and performance records',
-      expectedDocumentTypes: ['acceptance_record', 'delivery_record', 'usage_record', 'performance_record', 'service_report', 'incident_report', 'uptime_report'],
-      order: 4
-    },
-    {
-      id: 'external_referenced',
-      name: 'External / Referenced',
-      description: 'Incorporated terms, policies, and external references',
-      expectedDocumentTypes: ['incorporated_terms', 'online_terms', 'policy', 'external_schedule', 'referenced_agreement', 'third_party_terms', 'privacy_policy', 'acceptable_use_policy'],
-      order: 5
-    },
-    {
-      id: 'unknown_unclassified',
-      name: 'Unknown / Unclassified',
-      description: 'Documents not yet classified',
-      expectedDocumentTypes: ['unknown'],
-      order: 6
-    }
-  ];
-
-  // Build ecosystem items from actual contract family members
-  const memberDocTypes = new Set(contractFamily.members.map(m => m.documentType));
-
-  const ecosystemItems: EcosystemItem[] = [];
-
-  // Add found items from contract family
-  contractFamily.members.forEach(member => {
-    ecosystemItems.push({
-      documentType: member.documentType,
-      documentName: member.documentName,
-      documentId: member.documentId,
-      status: 'found',
-      evidence: `Uploaded as ${member.documentName}`,
-      foundAt: 'mock-contract-family.json'
-    });
-  });
-
-  // Add expected but missing items
-  ecosystemCategories.forEach(cat => {
-    cat.expectedDocumentTypes.forEach(docType => {
-      if (!memberDocTypes.has(docType) && docType !== 'unknown') {
-        ecosystemItems.push({
-          documentType: docType,
-          status: 'missing',
-          evidence: 'Not found in uploaded materials'
-        });
-      }
-    });
-  });
-
-  // Add unknown items (for demonstration)
-  const unknownMembers = contractFamily.members.filter(m => 
-    !ecosystemCategories.slice(0, -1).some(cat => cat.expectedDocumentTypes.includes(m.documentType))
-  );
-  unknownMembers.forEach(member => {
-    // Only add if not already added
-    if (!ecosystemItems.some(item => item.documentId === member.documentId)) {
-      ecosystemItems.push({
-        documentType: member.documentType,
-        documentName: member.documentName,
-        documentId: member.documentId,
-        status: 'unknown',
-        evidence: 'Classification not yet established'
-      });
-    }
-  });
-
-  // Compute summary counts
-  const foundCount = ecosystemItems.filter(i => i.status === 'found').length;
-  const missingCount = ecosystemItems.filter(i => i.status === 'missing').length;
-  const unknownCount = ecosystemItems.filter(i => i.status === 'unknown').length;
-  const expectedCount = ecosystemCategories.slice(0, -1).reduce((sum, c) => sum + c.expectedDocumentTypes.length, 0);
-
-  // Group items by category for display
-  const itemsByCategory = ecosystemCategories.map(cat => ({
-    category: cat,
-    items: ecosystemItems.filter(item => 
-      cat.expectedDocumentTypes.includes(item.documentType) || 
-      (cat.id === 'unknown_unclassified' && item.status === 'unknown')
-    )
-  }));
-
-  return (
-    <div className="space-y-6">
-      <div>
-        <h2 className="text-xl font-semibold text-gray-900">Ecosystem Inventory</h2>
-        <p className="text-sm text-gray-500 mt-1">
-          Vendor/Contract Relationship Inventory — What can exist, what we found, what's missing, what's unknown
-        </p>
-      </div>
-
-      {/* Summary cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white border border-gray-200 rounded-lg p-4">
-          <p className="text-sm text-gray-500">Expected Document Types</p>
-          <p className="text-3xl font-bold text-gray-900 mt-1">{expectedCount}</p>
-          <p className="text-xs text-gray-500 mt-1">Across {ecosystemCategories.length - 1} categories</p>
-        </div>
-        <div className="bg-white border border-gray-200 rounded-lg p-4">
-          <p className="text-sm text-gray-500">Found</p>
-          <p className="text-3xl font-bold text-green-600 mt-1">{foundCount}</p>
-          <p className="text-xs text-gray-500 mt-1">Documents in contract family</p>
-        </div>
-        <div className="bg-white border border-gray-200 rounded-lg p-4">
-          <p className="text-sm text-gray-500">Missing</p>
-          <p className="text-3xl font-bold text-yellow-600 mt-1">{missingCount}</p>
-          <p className="text-xs text-gray-500 mt-1">Expected but not found</p>
-        </div>
-        <div className="bg-white border border-gray-200 rounded-lg p-4">
-          <p className="text-sm text-gray-500">Unknown</p>
-          <p className="text-3xl font-bold text-gray-500 mt-1">{unknownCount}</p>
-          <p className="text-xs text-gray-500 mt-1">Classification not established</p>
-        </div>
-      </div>
-
-      {/* Category details */}
-      <div className="space-y-6">
-        {itemsByCategory.map(({ category, items }) => (
-          items.length > 0 && (
-            <div key={category.id} className="bg-white border border-gray-200 rounded-lg overflow-hidden">
-              <div className="px-6 py-4 border-b border-gray-200 bg-gray-50 flex items-center justify-between">
-                <div>
-                  <h3 className="text-lg font-semibold text-gray-900">{category.name}</h3>
-                  <p className="text-sm text-gray-600 mt-1">{category.description}</p>
-                </div>
-                <div className="flex gap-4 text-sm">
-                  <span className="px-2 py-0.5 rounded-full bg-green-100 text-green-800">
-                    {items.filter(i => i.status === 'found').length} found
-                  </span>
-                  <span className="px-2 py-0.5 rounded-full bg-yellow-100 text-yellow-800">
-                    {items.filter(i => i.status === 'missing').length} missing
-                  </span>
-                  <span className="px-2 py-0.5 rounded-full bg-gray-100 text-gray-800">
-                    {items.filter(i => i.status === 'unknown').length} unknown
-                  </span>
-                </div>
-              </div>
-
-              <div className="p-6">
-                <div className="space-y-2">
-                  {items.map(item => (
-                    <div 
-                      key={item.documentId || item.documentType} 
-                      className={`flex items-center gap-4 p-3 rounded border ${
-                        item.status === 'found' ? 'bg-green-50 border-green-200' :
-                        item.status === 'missing' ? 'bg-yellow-50 border-yellow-200' :
-                        'bg-gray-50 border-gray-200'
-                      }`}
-                    >
-                      <span className="font-mono text-sm text-gray-900 w-40 truncate">
-                        {item.documentType}
-                      </span>
-                      {item.documentName && (
-                        <span className="text-sm text-gray-600 w-48 truncate">
-                          {item.documentName}
-                        </span>
-                      )}
-                      <span className={`px-2 py-0.5 text-xs font-medium rounded-full ${
-                        item.status === 'found' ? 'bg-green-100 text-green-800' :
-                        item.status === 'missing' ? 'bg-yellow-100 text-yellow-800' :
-                        'bg-gray-100 text-gray-800'
-                      }`}>
-                        {item.status.toUpperCase()}
-                      </span>
-                      <span className="text-xs text-gray-500 flex-1 truncate">
-                        {item.evidence}
-                      </span>
+        
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {docTypes.map(type => {
+            const count = contractFamily.members.filter(m => m.documentType === type).length;
+            const docs = contractFamily.members.filter(m => m.documentType === type);
+            
+            return (
+              <details key={type} className="veto-panel p-4" open>
+                <summary className="flex items-center justify-between cursor-pointer">
+                  <div className="flex items-center gap-3">
+                    <span className="veto-badge veto-badge-neutral font-mono">{type}</span>
+                    <span className="veto-text-primary font-medium capitalize">{type.replace(/_/g, ' ')}</span>
+                  </div>
+                  <span className="veto-badge veto-badge-primary">{count}</span>
+                </summary>
+                <div className="mt-3 space-y-2 border-l-2 border-veto-border pl-3">
+                  {docs.map(doc => (
+                    <div key={doc.documentId} className="flex items-center gap-2 text-sm">
+                      <span className="veto-text-muted font-mono">{doc.documentId}</span>
+                      <span className="veto-text-secondary">{doc.documentName}</span>
                     </div>
                   ))}
                 </div>
-              </div>
-            </div>
-          )
-        ))}
-      </div>
-
-      <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg text-sm text-blue-800">
-        <strong>Legend:</strong> 
-        <span className="ml-2 px-2 py-0.5 rounded-full bg-green-100 text-green-800 text-xs">FOUND</span> = Document exists in uploaded materials
-        <span className="ml-2 px-2 py-0.5 rounded-full bg-yellow-100 text-yellow-800 text-xs">MISSING</span> = Expected document type not found
-        <span className="ml-2 px-2 py-0.5 rounded-full bg-gray-100 text-gray-800 text-xs">UNKNOWN</span> = Classification not yet established
-      </div>
-
-      <div className="p-4 bg-yellow-50 border border-yellow-200 rounded-lg text-sm text-yellow-800">
-        <strong>Note:</strong> This is a mock ecosystem inventory for demonstration purposes only. 
-        The actual system will derive inventory from actual uploaded documents and classification.
+              </details>
+            );
+          })}
+        </div>
       </div>
     </div>
   );
 }
 
-// ===== DOCUMENT HIERARCHY VIEW (Vendor → Tool → Document Collection → Category → Subcategory → Document Type → Document) =====
+// ===== COMPONENT: HierarchyView =====
 
 function HierarchyView({ 
-  contractFamily,
-  ecosystemCategories
+  contractFamily, 
+  ecosystemCategories 
 }: { 
   contractFamily: ContractFamily;
   ecosystemCategories: EcosystemCategory[];
 }) {
-  // Build mock vendors and tools for demonstration
-  // In a real implementation, this would come from actual data
-  const mockVendors: Vendor[] = [
-    { id: 'vendor-acme', name: 'Acme Corp', description: 'SaaS provider' },
-    { id: 'vendor-beta', name: 'Beta Systems', description: 'Infrastructure provider' }
-  ];
-
-  const mockTools: ToolProductService[] = [
-    { id: 'tool-acme-saas', vendorId: 'vendor-acme', name: 'Acme SaaS Platform', type: 'service', description: 'Core SaaS offering' },
-    { id: 'tool-acme-api', vendorId: 'vendor-acme', name: 'Acme API Gateway', type: 'tool', description: 'API management tool' },
-    { id: 'tool-beta-cloud', vendorId: 'vendor-beta', name: 'Beta Cloud Infrastructure', type: 'product', description: 'Cloud infrastructure product' }
-  ];
-
-  const mockCollections: DocumentCollection[] = [
-    { id: 'coll-acme-saas', toolId: 'tool-acme-saas', name: 'Acme SaaS Contract Documents', description: 'All documents for Acme SaaS Platform' },
-    { id: 'coll-acme-api', toolId: 'tool-acme-api', name: 'Acme API Gateway Documents', description: 'All documents for Acme API Gateway' },
-    { id: 'coll-beta-cloud', toolId: 'tool-beta-cloud', name: 'Beta Cloud Documents', description: 'All documents for Beta Cloud Infrastructure' }
-  ];
-
-  // Map document types from ecosystem to contract family members
-  const docTypeToMembers = new Map<string, typeof contractFamily.members>();
-  contractFamily.members.forEach(member => {
-    if (!docTypeToMembers.has(member.documentType)) {
-      docTypeToMembers.set(member.documentType, []);
+  const mockVendors = [
+    {
+      id: 'vendor-acme',
+      name: 'Acme Corporation',
+      tools: [
+        {
+          id: 'tool-saas',
+          name: 'Acme SaaS Platform',
+          type: 'service',
+          collections: [
+            {
+              id: 'coll-primary',
+              name: 'Primary Contract Collection',
+              documents: contractFamily.members
+            }
+          ]
+        }
+      ]
     }
-    docTypeToMembers.get(member.documentType)!.push(member);
-  });
+  ];
 
-  // Build hierarchy tree
   const buildHierarchy = () => {
-    return mockVendors.map(vendor => {
-      const vendorTools = mockTools.filter(t => t.vendorId === vendor.id);
-      return {
-        vendor,
-        tools: vendorTools.map(tool => {
-          const toolCollections = mockCollections.filter(c => c.toolId === tool.id);
-          return {
-            tool,
-            collections: toolCollections.map(collection => {
-              // Build categories from ecosystem ontology
-              const categories = ecosystemCategories
-                .filter(cat => cat.id !== 'unknown_unclassified') // Skip unknown for main hierarchy
-                .map(category => {
-                  const subCategories = (category.subCategories || []).map(subCat => {
-                    const documentTypes = subCat.expectedDocumentTypes.map(docType => {
-                      const members = docTypeToMembers.get(docType) || [];
-                      return {
-                        id: docType,
-                        name: docType.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()),
-                        documents: members.map(m => ({
-                          id: m.documentId,
-                          name: m.documentName,
-                          type: m.documentType
-                        }))
-                      };
-                    }).filter(dt => dt.documents.length > 0);
-
-                    if (documentTypes.length === 0) return null;
-
-                    return {
-                      id: subCat.id,
-                      name: subCat.name,
-                      documentTypes
-                    };
-                  }).filter((item): item is NonNullable<typeof item> => item !== null);
-
-                  if (subCategories.length === 0) return null;
-
-                  return {
-                    id: category.id,
-                    name: category.name,
-                    subCategories
-                  };
-                }).filter((item): item is NonNullable<typeof item> => item !== null);
-
+    return mockVendors.map(vendor => ({
+      ...vendor,
+      tools: vendor.tools.map(tool => ({
+        ...tool,
+        collections: tool.collections.map(collection => ({
+          ...collection,
+          categories: ecosystemCategories.map(cat => {
+            const subCatsWithDocs = (cat.subCategories || []).map(subCat => {
+              const matchingDocs = collection.documents.filter(doc => 
+                subCat.expectedDocumentTypes.includes(doc.documentType)
+              );
+              
+              if (matchingDocs.length === 0 && !subCat.expectedDocumentTypes.includes('unknown')) {
+                return null;
+              }
+              
               return {
-                collection,
-                categories
+                ...subCat,
+                documents: matchingDocs.length > 0 ? matchingDocs : 
+                  (subCat.expectedDocumentTypes.includes('unknown') ? collection.documents.filter(doc => 
+                    !ecosystemCategories.flatMap(c => c.subCategories?.flatMap(s => s.expectedDocumentTypes) || []).includes(doc.documentType)
+                  ) : [])
               };
-            })
-          };
-        })
-      };
-    });
+            }).filter((subCat): subCat is NonNullable<typeof subCat> => subCat !== null);
+            
+            return {
+              ...cat,
+              subCategories: subCatsWithDocs
+            };
+          })
+        }))
+      }))
+    }));
   };
 
   const hierarchy = buildHierarchy();
 
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-xl font-semibold text-gray-900">Document Hierarchy</h2>
-        <p className="text-sm text-gray-500 mt-1">
-          Vendor → Tool/Product/Service → Document Collection → Category → Subcategory → Document Type → Documents
+      <div className="veto-panel p-4">
+        <h3 className="veto-panel-title mb-4">Document Hierarchy</h3>
+        <p className="veto-text-muted text-sm mb-4">
+          Hierarchical view: Vendor → Tool/Product/Service → Document Collection → Category → Subcategory → Document Type → Documents
         </p>
-      </div>
-
-      <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
-        <div className="p-4 border-b border-gray-200 bg-gray-50">
-          <h3 className="font-medium text-gray-900">Hierarchy Browser</h3>
-          <p className="text-sm text-gray-600 mt-1">
-            Expand each level to see the document organization. Documents are grouped by their actual uploaded types.
-          </p>
-        </div>
-
-        <div className="p-4">
-          {hierarchy.length === 0 ? (
-            <div className="text-center py-12 text-gray-500">
-              No hierarchy data available.
-            </div>
-          ) : (
-            <div className="space-y-4">
-              {hierarchy.map(vendorNode => (
-                <div key={vendorNode.vendor.id} className="border border-gray-200 rounded-lg overflow-hidden">
-                  <details className="group">
-                    <summary className="flex items-center gap-3 p-4 bg-gray-50 border-b border-gray-200 cursor-pointer list-none hover:bg-gray-100 transition-colors">
-                      <span className="text-lg font-semibold text-gray-900">{vendorNode.vendor.name}</span>
-                      <span className="px-2 py-0.5 text-xs font-medium rounded-full bg-blue-100 text-blue-800">VENDOR</span>
-                      {vendorNode.vendor.description && (
-                        <span className="text-sm text-gray-500 ml-auto">{vendorNode.vendor.description}</span>
-                      )}
+        
+        <div className="space-y-4">
+          {hierarchy.map(vendor => (
+            <details key={vendor.id} className="veto-panel p-4" open>
+              <summary className="flex items-center gap-3 cursor-pointer veto-text-primary font-medium">
+                <span className="veto-badge veto-badge-primary">VENDOR</span>
+                {vendor.name}
+                <span className="veto-text-muted text-sm ml-auto">({vendor.tools.length} tools)</span>
+              </summary>
+              <div className="mt-4 ml-6 space-y-4 border-l-2 border-veto-border">
+                {vendor.tools.map(tool => (
+                  <details key={tool.id} className="veto-panel p-4" open>
+                    <summary className="flex items-center gap-3 cursor-pointer veto-text-primary font-medium">
+                      <span className="veto-badge veto-badge-neutral">TOOL / PRODUCT / SERVICE</span>
+                      {tool.name} <span className="veto-text-muted text-sm">({tool.type})</span>
+                      <span className="veto-text-muted text-sm ml-auto">({tool.collections.length} collections)</span>
                     </summary>
-                    <div className="p-4 border-l-4 border-blue-200 ml-4 space-y-4">
-                      {vendorNode.tools.map(toolNode => (
-                        <div key={toolNode.tool.id} className="border border-gray-200 rounded-lg overflow-hidden">
-                          <details className="group">
-                            <summary className="flex items-center gap-3 p-3 bg-gray-50 border-b border-gray-200 cursor-pointer list-none hover:bg-gray-100 transition-colors">
-                              <span className="font-medium text-gray-900">{toolNode.tool.name}</span>
-                              <span className="px-2 py-0.5 text-xs font-medium rounded-full bg-green-100 text-green-800">
-                                {toolNode.tool.type.toUpperCase()}
-                              </span>
-                              {toolNode.tool.description && (
-                                <span className="text-sm text-gray-500 ml-auto">{toolNode.tool.description}</span>
-                              )}
-                            </summary>
-                            <div className="p-3 border-l-4 border-green-200 ml-4 space-y-3">
-                              {toolNode.collections.map(collectionNode => (
-                                <div key={collectionNode.collection.id} className="border border-gray-200 rounded-lg overflow-hidden">
-                                  <details className="group">
-                                    <summary className="flex items-center gap-3 p-3 bg-gray-50 border-b border-gray-200 cursor-pointer list-none hover:bg-gray-100 transition-colors">
-                                      <span className="font-medium text-gray-900">{collectionNode.collection.name}</span>
-                                      <span className="px-2 py-0.5 text-xs font-medium rounded-full bg-purple-100 text-purple-800">COLLECTION</span>
-                                      {collectionNode.collection.description && (
-                                        <span className="text-sm text-gray-500 ml-auto">{collectionNode.collection.description}</span>
-                                      )}
-                                    </summary>
-                                    <div className="p-3 border-l-4 border-purple-200 ml-4 space-y-3">
-                                      {collectionNode.categories.map(categoryNode => (
-                                        <div key={categoryNode.id} className="border border-gray-200 rounded-lg overflow-hidden">
-                                          <details className="group">
-                                            <summary className="flex items-center gap-3 p-3 bg-gray-50 border-b border-gray-200 cursor-pointer list-none hover:bg-gray-100 transition-colors">
-                                              <span className="font-medium text-gray-900">{categoryNode.name}</span>
-                                              <span className="px-2 py-0.5 text-xs font-medium rounded-full bg-orange-100 text-orange-800">CATEGORY</span>
-                                            </summary>
-                                            <div className="p-3 border-l-4 border-orange-200 ml-4 space-y-3">
-                                              {categoryNode.subCategories.map(subCatNode => (
-                                                <div key={subCatNode.id} className="border border-gray-200 rounded-lg overflow-hidden">
-                                                  <details className="group">
-                                                    <summary className="flex items-center gap-3 p-3 bg-gray-50 border-b border-gray-200 cursor-pointer list-none hover:bg-gray-100 transition-colors">
-                                                      <span className="font-medium text-gray-900">{subCatNode.name}</span>
-                                                      <span className="px-2 py-0.5 text-xs font-medium rounded-full bg-teal-100 text-teal-800">SUBCATEGORY</span>
-                                                    </summary>
-                                                    <div className="p-3 border-l-4 border-teal-200 ml-4 space-y-2">
-                                                      {subCatNode.documentTypes.map(docTypeNode => (
-                                                        <div key={docTypeNode.id} className="border border-gray-200 rounded-lg overflow-hidden">
-                                                          <details className="group">
-                                                            <summary className="flex items-center gap-3 p-3 bg-gray-50 border-b border-gray-200 cursor-pointer list-none hover:bg-gray-100 transition-colors">
-                                                              <span className="font-medium text-gray-900">{docTypeNode.name}</span>
-                                                              <span className="px-2 py-0.5 text-xs font-medium rounded-full bg-indigo-100 text-indigo-800">DOC TYPE</span>
-                                                              <span className="text-sm text-gray-500 ml-auto">
-                                                                {docTypeNode.documents.length} document(s)
-                                                              </span>
-                                                            </summary>
-                                                            <div className="p-3 border-l-4 border-indigo-200 ml-4 space-y-2">
-                                                              {docTypeNode.documents.map(doc => (
-                                                                <div key={doc.id} className="flex items-center gap-3 p-2 bg-gray-50 rounded border border-gray-200">
-                                                                  <span className="font-mono text-sm text-gray-900">{doc.name}</span>
-                                                                  <span className="px-1.5 py-0.5 text-xs font-medium rounded bg-gray-100 text-gray-700">
-                                                                    {doc.type}
-                                                                  </span>
-                                                                </div>
-                                                              ))}
-                                                            </div>
-                                                          </details>
-                                                        </div>
-                                                      ))}
-                                                    </div>
-                                                  </details>
-                                                </div>
-                                              ))}
+                    <div className="mt-4 ml-6 space-y-4 border-l-2 border-veto-border">
+                      {tool.collections.map(collection => (
+                        <details key={collection.id} className="veto-panel p-4" open>
+                          <summary className="flex items-center gap-3 cursor-pointer veto-text-primary font-medium">
+                            <span className="veto-badge veto-badge-neutral">DOCUMENT COLLECTION</span>
+                            {collection.name}
+                            <span className="veto-text-muted text-sm ml-auto">({collection.documents.length} docs)</span>
+                          </summary>
+                          <div className="mt-4 ml-6 space-y-4 border-l-2 border-veto-border">
+                            {collection.categories.map(cat => (
+                              <details key={cat.id} className="veto-panel p-4" open>
+                                <summary className="flex items-center gap-3 cursor-pointer veto-text-primary font-medium">
+                                  <span className="veto-badge veto-badge-neutral">{cat.name.toUpperCase()}</span>
+                                  <span className="veto-text-muted text-sm ml-auto">({cat.subCategories?.filter(s => s.documents?.length > 0).length || 0} subcategories with docs)</span>
+                                </summary>
+                                <div className="mt-4 ml-6 space-y-3 border-l-2 border-veto-border">
+                                  {cat.subCategories?.map(subCat => (
+                                    <details key={subCat.id} className="veto-panel p-3" open>
+                                      <summary className="flex items-center gap-3 cursor-pointer veto-text-secondary font-medium">
+                                        <span className="veto-badge veto-badge-neutral veto-badge-xs">{subCat.name}</span>
+                                        <span className="veto-text-muted text-sm ml-auto">({subCat.documents?.length || 0} docs)</span>
+                                      </summary>
+                                      <div className="mt-3 ml-6 space-y-2 border-l-2 border-veto-border pl-3">
+                                        {subCat.documents?.length > 0 ? (
+                                          subCat.documents.map(doc => (
+                                            <div key={doc.documentId} className="flex items-center gap-3 p-2 bg-veto-bg-elevated/50 rounded border border-veto-border">
+                                              <span className="veto-text-primary font-mono text-sm">{doc.documentName}</span>
+                                              <span className="veto-badge veto-badge-neutral veto-badge-xs font-mono">{doc.documentType}</span>
                                             </div>
-                                          </details>
-                                        </div>
-                                      ))}
-                                    </div>
-                                  </details>
+                                          ))
+                                        ) : (
+                                          <div className="text-veto-text-muted text-sm italic p-2">
+                                            No documents of this type
+                                          </div>
+                                        )}
+                                      </div>
+                                    </details>
+                                  ))}
                                 </div>
-                              ))}
-                            </div>
-                          </details>
-                        </div>
+                              </details>
+                            ))}
+                          </div>
+                        </details>
                       ))}
                     </div>
                   </details>
-                </div>
-              ))}
-            </div>
-          )}
+                ))}
+              </div>
+            </details>
+          ))}
         </div>
       </div>
 
-      <div className="p-4 bg-yellow-50 border border-yellow-200 rounded-lg text-sm text-yellow-800">
-        <strong>Note:</strong> This hierarchy view uses mock vendor/tool/collection data for demonstration. 
+      <div className="veto-panel p-4 border border-veto-warning/30 bg-veto-warning/5">
+        <strong className="veto-text-warning">Note:</strong> This hierarchy view uses mock vendor/tool/collection data for demonstration. 
         In production, vendors, tools/products/services, and document collections would be derived from 
         actual uploaded documents and user configuration. The categories, subcategories, and document types 
         come from the ecosystem ontology (data/ecosystem-ontology.json).
       </div>
 
-      <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg text-sm text-blue-800">
-        <strong>Hierarchy Levels:</strong>
-        <ul className="list-disc list-inside mt-2 space-y-1">
+      <div className="veto-panel p-4 border border-veto-accent/30 bg-veto-accent/5">
+        <strong className="veto-text-accent">Hierarchy Levels:</strong>
+        <ul className="list-disc list-inside mt-2 space-y-1 veto-text-secondary text-sm">
           <li><strong>VENDOR</strong> — Company providing the service</li>
           <li><strong>TOOL / PRODUCT / SERVICE</strong> — Specific product/service from that vendor</li>
           <li><strong>DOCUMENT COLLECTION</strong> — Documents associated with that specific tool/product/service</li>
@@ -965,7 +614,7 @@ export function RelationshipsPage() {
   const [contractFamily, setContractFamily] = useState<ContractFamily | null>(null);
   const [selectedRelationship, setSelectedRelationship] = useState<DocumentRelationship | null>(null);
   const [selectedDocumentId, setSelectedDocumentId] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<'types' | 'families' | 'graph' | 'ecosystem' | 'hierarchy'>('hierarchy');
+  const [activeTab, setActiveTab] = useState<'workspace' | 'types' | 'families' | 'graph' | 'ecosystem' | 'hierarchy'>('workspace');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -999,13 +648,6 @@ export function RelationshipsPage() {
     loadData();
   }, []);
 
-  const getRelationshipsForDocument = (docId: string, asSource: boolean = true) => {
-    if (!contractFamily) return [];
-    return contractFamily.relationships.filter(r => 
-      asSource ? r.sourceDocumentId === docId : r.targetDocumentId === docId
-    );
-  };
-
   const getAllRelationshipsForDocument = (docId: string) => {
     if (!contractFamily) return [];
     return contractFamily.relationships.filter(r => 
@@ -1017,7 +659,7 @@ export function RelationshipsPage() {
     return (
       <div className="p-6">
         <div className="flex items-center justify-center h-64">
-          <div className="animate-spin rounded-full h-12 w-12 border-4 border-blue-500 border-t-transparent"></div>
+          <div className="animate-spin rounded-full h-12 w-12 border-4 border-veto-accent border-t-transparent"></div>
         </div>
       </div>
     );
@@ -1025,16 +667,21 @@ export function RelationshipsPage() {
 
   if (error) {
     return (
-      <div className="p-6 text-red-600">
-        <p>Error loading data: {error}</p>
+      <div className="p-6 veto-panel">
+        <div className="flex items-center gap-3 text-veto-error">
+          <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+          <p>Error loading data: {error}</p>
+        </div>
       </div>
     );
   }
 
   if (!relationshipsData || !contractFamily) {
     return (
-      <div className="p-6 text-gray-600">
-        <p>No data available</p>
+      <div className="p-6 veto-panel">
+        <p className="veto-text-muted">No data available</p>
       </div>
     );
   }
@@ -1130,108 +777,113 @@ export function RelationshipsPage() {
   ];
 
   return (
-    <div className="p-6">
+    <div className="p-6 h-full flex flex-col">
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-gray-900">Relationships</h1>
-        <p className="text-gray-600 mt-1">
+        <h1 className="veto-page-title">Relationships</h1>
+        <p className="veto-text-muted mt-1">
           Universal Contract / Document Relationship Ontology
         </p>
       </div>
 
-      <div className="mb-6 border-b border-gray-200">
-        <nav className="flex gap-4" aria-label="Relationship views">
+      <div className="mb-4 border-b border-veto-border">
+        <nav className="flex gap-1" aria-label="Relationship views" role="tablist">
+          <button
+            onClick={() => setActiveTab('workspace')}
+            className={`veto-tab ${activeTab === 'workspace' ? 'veto-tab-active' : 'veto-tab-inactive'}`}
+            role="tab"
+            aria-selected={activeTab === 'workspace'}
+          >
+            <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+            </svg>
+            Workspace
+          </button>
           <button
             onClick={() => setActiveTab('types')}
-            className={`px-4 py-2 text-sm font-medium rounded-t-lg border-b-2 transition-colors ${
-              activeTab === 'types'
-                ? 'border-blue-500 text-blue-600'
-                : 'border-transparent text-gray-500 hover:text-gray-700'
-            }`}
+            className={`veto-tab ${activeTab === 'types' ? 'veto-tab-active' : 'veto-tab-inactive'}`}
+            role="tab"
+            aria-selected={activeTab === 'types'}
           >
             Relationship Types
           </button>
           <button
             onClick={() => setActiveTab('families')}
-            className={`px-4 py-2 text-sm font-medium rounded-t-lg border-b-2 transition-colors ${
-              activeTab === 'families'
-                ? 'border-blue-500 text-blue-600'
-                : 'border-transparent text-gray-500 hover:text-gray-700'
-            }`}
+            className={`veto-tab ${activeTab === 'families' ? 'veto-tab-active' : 'veto-tab-inactive'}`}
+            role="tab"
+            aria-selected={activeTab === 'families'}
           >
             Contract Families
           </button>
           <button
             onClick={() => setActiveTab('graph')}
-            className={`px-4 py-2 text-sm font-medium rounded-t-lg border-b-2 transition-colors ${
-              activeTab === 'graph'
-                ? 'border-blue-500 text-blue-600'
-                : 'border-transparent text-gray-500 hover:text-gray-700'
-            }`}
+            className={`veto-tab ${activeTab === 'graph' ? 'veto-tab-active' : 'veto-tab-inactive'}`}
+            role="tab"
+            aria-selected={activeTab === 'graph'}
           >
             Document Graph
           </button>
           <button
             onClick={() => setActiveTab('ecosystem')}
-            className={`px-4 py-2 text-sm font-medium rounded-t-lg border-b-2 transition-colors ${
-              activeTab === 'ecosystem'
-                ? 'border-blue-500 text-blue-600'
-                : 'border-transparent text-gray-500 hover:text-gray-700'
-            }`} 
+            className={`veto-tab ${activeTab === 'ecosystem' ? 'veto-tab-active' : 'veto-tab-inactive'}`}
+            role="tab"
+            aria-selected={activeTab === 'ecosystem'}
           >
             Ecosystem Inventory
           </button>
           <button
             onClick={() => setActiveTab('hierarchy')}
-            className={`px-4 py-2 text-sm font-medium rounded-t-lg border-b-2 transition-colors ${
-              activeTab === 'hierarchy'
-                ? 'border-blue-500 text-blue-600'
-                : 'border-transparent text-gray-500 hover:text-gray-700'
-            }`} 
+            className={`veto-tab ${activeTab === 'hierarchy' ? 'veto-tab-active' : 'veto-tab-inactive'}`}
+            role="tab"
+            aria-selected={activeTab === 'hierarchy'}
           >
             Document Hierarchy
           </button>
         </nav>
       </div>
 
-      {activeTab === 'types' && (
-        <RelationshipTypesView
-          relationshipTypes={relationshipsData.relationshipTypes}
-          categories={relationshipsData.categories}
-          getCategoryName={(id) => getCategoryName(relationshipsData, id)}
-        />
-      )}
+      <div className="flex-1 overflow-hidden">
+        {activeTab === 'workspace' && (
+          <TwoPanelWorkspace />
+        )}
 
-      {activeTab === 'families' && (
-        <ContractFamiliesView
-          contractFamily={contractFamily}
-          getRelationshipLabel={(id) => getRelationshipLabel(relationshipsData, id)}
-          getDocumentName={(id) => getDocumentName(contractFamily, id)}
-          onRelationshipSelect={setSelectedRelationship}
-        />
-      )}
+        {activeTab === 'types' && (
+          <RelationshipTypesView
+            relationshipTypes={relationshipsData.relationshipTypes}
+            categories={relationshipsData.categories}
+          />
+        )}
 
-      {activeTab === 'graph' && (
-        <DocumentGraphView
-          contractFamily={contractFamily}
-          getRelationshipLabel={(id) => getRelationshipLabel(relationshipsData, id)}
-          getDocumentName={(id) => getDocumentName(contractFamily, id)}
-          getRelationshipsForDocument={getRelationshipsForDocument}
-          getAllRelationshipsForDocument={getAllRelationshipsForDocument}
-          selectedDocumentId={selectedDocumentId}
-          onDocumentSelect={setSelectedDocumentId}
-        />
-      )}
+        {activeTab === 'families' && (
+          <ContractFamiliesView
+            contractFamily={contractFamily}
+            getRelationshipLabel={(id) => getRelationshipLabel(relationshipsData, id)}
+            getDocumentName={(id) => getDocumentName(contractFamily, id)}
+            onRelationshipSelect={setSelectedRelationship}
+          />
+        )}
 
-      {activeTab === 'ecosystem' && (
-        <EcosystemInventoryView contractFamily={contractFamily} />
-      )}
+        {activeTab === 'graph' && (
+          <DocumentGraphView
+            contractFamily={contractFamily}
+            getRelationshipLabel={(id) => getRelationshipLabel(relationshipsData, id)}
+            getDocumentName={(id) => getDocumentName(contractFamily, id)}
+            getAllRelationshipsForDocument={getAllRelationshipsForDocument}
+            selectedDocumentId={selectedDocumentId}
+            onDocumentSelect={setSelectedDocumentId}
+          />
+        )}
 
-      {activeTab === 'hierarchy' && (
-        <HierarchyView 
-          contractFamily={contractFamily}
-          ecosystemCategories={ecosystemCategories}
-        />
-      )}
+        {activeTab === 'ecosystem' && (
+          <EcosystemInventoryView contractFamily={contractFamily} />
+        )}
+
+        {activeTab === 'hierarchy' && (
+          <HierarchyView 
+            contractFamily={contractFamily}
+            ecosystemCategories={ecosystemCategories}
+          />
+        )}
+      </div>
 
       {selectedRelationship && (
         <RelationshipInspector
