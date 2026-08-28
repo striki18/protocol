@@ -1,0 +1,16 @@
+# VETO Docling Parser Service Requirements
+# Install with: pip install -r requirements.txt
+
+# Core Docling
+docling>=2.0.0
+
+# FastAPI for HTTP service
+fastapi>=0.109.0
+uvicorn>=0.27.0
+pydantic>=2.5.0
+
+# File handling
+python-multipart>=0.0.6
+
+# Optional: For better PDF support
+pypdfium2>=4.0.0

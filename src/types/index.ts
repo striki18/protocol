@@ -43,7 +43,7 @@ export interface DocumentRecord {
   fileName: string;
   fileType: string;
   fileSize: number;
-  status: 'pending' | 'uploaded' | 'error';
+  status: 'pending' | 'uploaded' | 'error' | 'parsed';
   uploadedAt: Date;
   documentId?: string;
   documentName?: string;
@@ -52,6 +52,13 @@ export interface DocumentRecord {
   toolId?: string;
   documentCategory?: string;
   documentSubcategory?: string;
+  
+  // Document parsing fields (added for Docling integration)
+  isParsed?: boolean;
+  parseStatus?: 'pending' | 'processing' | 'success' | 'partial' | 'error';
+  parseError?: string;
+  structuredDocumentId?: string;
+  parsedAt?: Date;
 }
 
 export interface Question {
