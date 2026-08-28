@@ -1,0 +1,6 @@
+{
+  "name": "Almost: VETO Protocol",
+  "description": "A deterministic contract enforcement system that converts contracts into verified facts, computed deadlines, and required actions.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
