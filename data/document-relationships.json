@@ -1,0 +1,807 @@
+{
+  "version": "1.0.0",
+  "relationshipTypes": [
+    {
+      "id": "belongs_to",
+      "label": "Belongs To",
+      "description": "The source document is a component or child of the target document",
+      "sourceTypes": ["order_form", "sow", "dpa", "amendment", "sla", "pricing_schedule", "exhibit", "schedule", "annex"],
+      "targetTypes": ["msa", "saas_agreement", "services_agreement", "master_services_agreement", "agreement"],
+      "directional": true,
+      "material": true,
+      "category": "structural"
+    },
+    {
+      "id": "part_of",
+      "label": "Part Of",
+      "description": "The source document forms part of the target document or contractual framework",
+      "sourceTypes": ["sow", "dpa", "sla", "exhibit", "schedule", "annex", "security_addendum", "security_schedule"],
+      "targetTypes": ["msa", "saas_agreement", "services_agreement", "master_services_agreement", "order_form"],
+      "directional": true,
+      "material": true,
+      "category": "structural"
+    },
+    {
+      "id": "references",
+      "label": "References",
+      "description": "The source document points to the target document but does not necessarily modify or incorporate it",
+      "sourceTypes": ["order_form", "amendment", "email", "letter", "renewal_notice", "termination_notice", "proposal"],
+      "targetTypes": ["msa", "saas_agreement", "services_agreement", "order_form", "sow", "external_terms", "privacy_policy", "security_policy", "acceptable_use_policy"],
+      "directional": true,
+      "material": false,
+      "category": "structural"
+    },
+    {
+      "id": "incorporates",
+      "label": "Incorporates",
+      "description": "The source document expressly makes the target document part of the contractual framework",
+      "sourceTypes": ["msa", "saas_agreement", "services_agreement", "master_services_agreement", "order_form"],
+      "targetTypes": ["sow", "dpa", "sla", "pricing_schedule", "security_addendum", "exhibit", "schedule", "annex", "external_terms", "privacy_policy", "security_policy", "acceptable_use_policy"],
+      "directional": true,
+      "material": true,
+      "category": "structural"
+    },
+    {
+      "id": "attached_to",
+      "label": "Attached To",
+      "description": "The source document is physically or logically attached to the target document",
+      "sourceTypes": ["exhibit", "schedule", "annex", "pricing_schedule", "security_schedule", "service_schedule"],
+      "targetTypes": ["msa", "saas_agreement", "services_agreement", "master_services_agreement", "order_form", "sow"],
+      "directional": true,
+      "material": true,
+      "category": "structural"
+    },
+    {
+      "id": "exhibits",
+      "label": "Exhibits",
+      "description": "The source document is an exhibit to the target document",
+      "sourceTypes": ["exhibit", "referenced_exhibit"],
+      "targetTypes": ["msa", "saas_agreement", "services_agreement", "master_services_agreement", "order_form", "sow", "amendment"],
+      "directional": true,
+      "material": true,
+      "category": "structural"
+    },
+    {
+      "id": "schedules",
+      "label": "Schedules",
+      "description": "The source document is a schedule to the target document",
+      "sourceTypes": ["schedule", "referenced_schedule", "pricing_schedule", "security_schedule", "service_schedule"],
+      "targetTypes": ["msa", "saas_agreement", "services_agreement", "master_services_agreement", "order_form", "sow", "amendment"],
+      "directional": true,
+      "material": true,
+      "category": "structural"
+    },
+    {
+      "id": "annexes",
+      "label": "Annexes",
+      "description": "The source document is an annex to the target document",
+      "sourceTypes": ["annex", "referenced_annex"],
+      "targetTypes": ["msa", "saas_agreement", "services_agreement", "master_services_agreement", "order_form", "sow", "amendment"],
+      "directional": true,
+      "material": true,
+      "category": "structural"
+    },
+    {
+      "id": "governs",
+      "label": "Governs",
+      "description": "The source document establishes the governing terms for the target document",
+      "sourceTypes": ["msa", "saas_agreement", "services_agreement", "master_services_agreement", "purchase_agreement"],
+      "targetTypes": ["order_form", "sow", "dpa", "sla", "amendment", "change_order", "pricing_schedule", "exhibit", "schedule", "annex"],
+      "directional": true,
+      "material": true,
+      "category": "contractual"
+    },
+    {
+      "id": "governed_by",
+      "label": "Governed By",
+      "description": "The source document is subject to the terms of the target document",
+      "sourceTypes": ["order_form", "sow", "dpa", "sla", "amendment", "change_order", "pricing_schedule", "exhibit", "schedule", "annex", "purchase_order"],
+      "targetTypes": ["msa", "saas_agreement", "services_agreement", "master_services_agreement", "purchase_agreement"],
+      "directional": true,
+      "material": true,
+      "category": "contractual"
+    },
+    {
+      "id": "supplements",
+      "label": "Supplements",
+      "description": "The source document adds terms without necessarily replacing the underlying document",
+      "sourceTypes": ["dpa", "sla", "security_addendum", "security_schedule", "addendum", "rider", "service_schedule", "support_agreement"],
+      "targetTypes": ["msa", "saas_agreement", "services_agreement", "master_services_agreement", "order_form", "sow"],
+      "directional": true,
+      "material": true,
+      "category": "contractual"
+    },
+    {
+      "id": "modifies",
+      "label": "Modifies",
+      "description": "The source document changes a proposition established by the target document",
+      "sourceTypes": ["amendment", "addendum", "modification_agreement", "change_order", "rider", "extension", "renewal_agreement"],
+      "targetTypes": ["msa", "saas_agreement", "services_agreement", "master_services_agreement", "order_form", "sow", "dpa", "sla", "pricing_schedule"],
+      "directional": true,
+      "material": true,
+      "category": "contractual"
+    },
+    {
+      "id": "amends",
+      "label": "Amends",
+      "description": "The source document formally amends the target document",
+      "sourceTypes": ["amendment", "modification_agreement"],
+      "targetTypes": ["msa", "saas_agreement", "services_agreement", "master_services_agreement", "order_form", "sow", "dpa", "sla"],
+      "directional": true,
+      "material": true,
+      "category": "contractual"
+    },
+    {
+      "id": "replaces",
+      "label": "Replaces",
+      "description": "The source document replaces the target document in its entirety",
+      "sourceTypes": ["order_form", "sow", "amendment", "renewal_agreement", "msa", "saas_agreement", "services_agreement"],
+      "targetTypes": ["order_form", "sow", "msa", "saas_agreement", "services_agreement", "master_services_agreement"],
+      "directional": true,
+      "material": true,
+      "category": "contractual"
+    },
+    {
+      "id": "supersedes",
+      "label": "Supersedes",
+      "description": "The source document replaces the relevant authority/effect of the target document",
+      "sourceTypes": ["order_form", "amendment", "msa", "saas_agreement", "services_agreement", "renewal_agreement", "pricing_schedule"],
+      "targetTypes": ["order_form", "msa", "saas_agreement", "services_agreement", "master_services_agreement", "pricing_schedule", "sow"],
+      "directional": true,
+      "material": true,
+      "category": "contractual"
+    },
+    {
+      "id": "extends",
+      "label": "Extends",
+      "description": "The source document extends the term or scope of the target document",
+      "sourceTypes": ["extension", "renewal_agreement", "amendment", "change_order"],
+      "targetTypes": ["msa", "saas_agreement", "services_agreement", "master_services_agreement", "order_form", "sow", "support_agreement"],
+      "directional": true,
+      "material": true,
+      "category": "contractual"
+    },
+    {
+      "id": "renews",
+      "label": "Renews",
+      "description": "The source document renews the target document for a new term",
+      "sourceTypes": ["renewal_agreement", "renewal_confirmation", "order_form"],
+      "targetTypes": ["msa", "saas_agreement", "services_agreement", "master_services_agreement", "order_form", "sow"],
+      "directional": true,
+      "material": true,
+      "category": "contractual"
+    },
+    {
+      "id": "terminates",
+      "label": "Terminates",
+      "description": "The source document terminates the target document",
+      "sourceTypes": ["termination_notice", "cancellation_confirmation", "amendment", "email", "letter"],
+      "targetTypes": ["msa", "saas_agreement", "services_agreement", "master_services_agreement", "order_form", "sow", "dpa", "sla"],
+      "directional": true,
+      "material": true,
+      "category": "contractual"
+    },
+    {
+      "id": "cancels",
+      "label": "Cancels",
+      "description": "The source document cancels the target document",
+      "sourceTypes": ["cancellation_request", "cancellation_confirmation", "email", "letter", "amendment"],
+      "targetTypes": ["order_form", "sow", "purchase_order", "quote", "proposal", "msa", "saas_agreement"],
+      "directional": true,
+      "material": true,
+      "category": "contractual"
+    },
+    {
+      "id": "reinstates",
+      "label": "Reinstates",
+      "description": "The source document reinstates a previously terminated or cancelled target document",
+      "sourceTypes": ["amendment", "email", "letter", "renewal_agreement"],
+      "targetTypes": ["msa", "saas_agreement", "services_agreement", "master_services_agreement", "order_form", "sow"],
+      "directional": true,
+      "material": true,
+      "category": "contractual"
+    },
+    {
+      "id": "orders_under",
+      "label": "Orders Under",
+      "description": "The source document places an order under the terms of the target document",
+      "sourceTypes": ["purchase_order", "order_form"],
+      "targetTypes": ["msa", "saas_agreement", "services_agreement", "master_services_agreement", "purchase_agreement", "quote", "proposal"],
+      "directional": true,
+      "material": true,
+      "category": "commercial"
+    },
+    {
+      "id": "prices",
+      "label": "Prices",
+      "description": "The source document establishes pricing for the target document",
+      "sourceTypes": ["pricing_schedule", "quote", "proposal", "order_form", "amendment"],
+      "targetTypes": ["order_form", "sow", "msa", "saas_agreement", "services_agreement", "purchase_order"],
+      "directional": true,
+      "material": true,
+      "category": "commercial"
+    },
+    {
+      "id": "invoices_under",
+      "label": "Invoices Under",
+      "description": "The source document invoices for services ordered under the target document",
+      "sourceTypes": ["invoice", "billing_statement"],
+      "targetTypes": ["order_form", "purchase_order", "sow", "msa", "saas_agreement", "services_agreement"],
+      "directional": true,
+      "material": true,
+      "category": "commercial"
+    },
+    {
+      "id": "bills_under",
+      "label": "Bills Under",
+      "description": "The source document bills for services under the target document",
+      "sourceTypes": ["billing_statement", "invoice"],
+      "targetTypes": ["order_form", "purchase_order", "sow", "msa", "saas_agreement", "services_agreement"],
+      "directional": true,
+      "material": true,
+      "category": "commercial"
+    },
+    {
+      "id": "pays_for",
+      "label": "Pays For",
+      "description": "The source document evidences payment for the target document",
+      "sourceTypes": ["payment_evidence", "proof_of_payment", "receipt", "credit_note"],
+      "targetTypes": ["invoice", "billing_statement", "order_form", "purchase_order", "sow"],
+      "directional": true,
+      "material": true,
+      "category": "commercial"
+    },
+    {
+      "id": "evidences_payment",
+      "label": "Evidences Payment",
+      "description": "The source document serves as evidence of payment for the target document",
+      "sourceTypes": ["payment_evidence", "proof_of_payment", "receipt", "credit_note", "bank_statement"],
+      "targetTypes": ["invoice", "billing_statement", "order_form", "purchase_order"],
+      "directional": true,
+      "material": true,
+      "category": "commercial"
+    },
+    {
+      "id": "changes_price_of",
+      "label": "Changes Price Of",
+      "description": "The source document changes the price established by the target document",
+      "sourceTypes": ["amendment", "change_order", "price_increase_notice", "pricing_schedule", "order_form"],
+      "targetTypes": ["order_form", "sow", "pricing_schedule", "msa", "saas_agreement", "services_agreement", "purchase_order"],
+      "directional": true,
+      "material": true,
+      "category": "commercial"
+    },
+    {
+      "id": "changes_quantity_of",
+      "label": "Changes Quantity Of",
+      "description": "The source document changes the quantity established by the target document",
+      "sourceTypes": ["amendment", "change_order", "order_form"],
+      "targetTypes": ["order_form", "sow", "purchase_order", "pricing_schedule"],
+      "directional": true,
+      "material": true,
+      "category": "commercial"
+    },
+    {
+      "id": "changes_commitment_of",
+      "label": "Changes Commitment Of",
+      "description": "The source document changes the commitment level established by the target document",
+      "sourceTypes": ["amendment", "change_order", "extension", "renewal_agreement", "order_form"],
+      "targetTypes": ["order_form", "sow", "msa", "saas_agreement", "services_agreement", "support_agreement"],
+      "directional": true,
+      "material": true,
+      "category": "commercial"
+    },
+    {
+      "id": "implements",
+      "label": "Implements",
+      "description": "The source document implements the requirements of the target document",
+      "sourceTypes": ["implementation_document", "service_description", "sow", "support_agreement"],
+      "targetTypes": ["msa", "saas_agreement", "services_agreement", "order_form", "security_addendum", "security_schedule"],
+      "directional": true,
+      "material": true,
+      "category": "operational"
+    },
+    {
+      "id": "specifies",
+      "label": "Specifies",
+      "description": "The source document specifies details for the target document",
+      "sourceTypes": ["service_description", "service_schedule", "sow", "implementation_document", "security_schedule"],
+      "targetTypes": ["msa", "saas_agreement", "services_agreement", "order_form", "sla", "support_agreement"],
+      "directional": true,
+      "material": true,
+      "category": "operational"
+    },
+    {
+      "id": "supports",
+      "label": "Supports",
+      "description": "The source document supports the operation of the target document",
+      "sourceTypes": ["support_agreement", "sla", "service_schedule", "implementation_document"],
+      "targetTypes": ["msa", "saas_agreement", "services_agreement", "order_form", "sow"],
+      "directional": true,
+      "material": true,
+      "category": "operational"
+    },
+    {
+      "id": "measures",
+      "label": "Measures",
+      "description": "The source document measures performance against the target document",
+      "sourceTypes": ["usage_record", "acceptance_record", "sla"],
+      "targetTypes": ["sow", "sla", "service_description", "order_form", "implementation_document"],
+      "directional": true,
+      "material": true,
+      "category": "operational"
+    },
+    {
+      "id": "evidences_performance",
+      "label": "Evidences Performance",
+      "description": "The source document provides evidence of performance of the target document",
+      "sourceTypes": ["usage_record", "acceptance_record", "signature_record", "delivery_confirmation"],
+      "targetTypes": ["sow", "sla", "order_form", "implementation_document", "service_description"],
+      "directional": true,
+      "material": true,
+      "category": "operational"
+    },
+    {
+      "id": "evidences_acceptance",
+      "label": "Evidences Acceptance",
+      "description": "The source document evidences acceptance of deliverables under the target document",
+      "sourceTypes": ["acceptance_record", "signature_record", "email", "email_thread", "letter"],
+      "targetTypes": ["sow", "order_form", "implementation_document", "service_description", "change_order"],
+      "directional": true,
+      "material": true,
+      "category": "operational"
+    },
+    {
+      "id": "proposes",
+      "label": "Proposes",
+      "description": "The source document proposes terms or actions regarding the target document",
+      "sourceTypes": ["proposal", "quote", "email", "email_thread", "letter", "vendor_portal_message"],
+      "targetTypes": ["msa", "saas_agreement", "services_agreement", "order_form", "sow", "amendment", "renewal_agreement"],
+      "directional": true,
+      "material": false,
+      "category": "communication_lifecycle"
+    },
+    {
+      "id": "accepts",
+      "label": "Accepts",
+      "description": "The source document accepts the proposal or terms of the target document",
+      "sourceTypes": ["email", "email_thread", "letter", "signature_record", "order_form", "vendor_portal_message"],
+      "targetTypes": ["proposal", "quote", "amendment", "renewal_agreement", "order_form", "sow", "cancellation_request"],
+      "directional": true,
+      "material": true,
+      "category": "communication_lifecycle"
+    },
+    {
+      "id": "rejects",
+      "label": "Rejects",
+      "description": "The source document rejects the proposal or terms of the target document",
+      "sourceTypes": ["email", "email_thread", "letter", "vendor_portal_message", "non_renewal_notice"],
+      "targetTypes": ["proposal", "quote", "amendment", "renewal_agreement", "order_form", "sow", "price_increase_notice"],
+      "directional": true,
+      "material": true,
+      "category": "communication_lifecycle"
+    },
+    {
+      "id": "requests",
+      "label": "Requests",
+      "description": "The source document requests an action regarding the target document",
+      "sourceTypes": ["cancellation_request", "termination_notice", "email", "letter", "vendor_portal_message", "renewal_notice", "non_renewal_notice"],
+      "targetTypes": ["msa", "saas_agreement", "services_agreement", "order_form", "sow", "renewal_agreement"],
+      "directional": true,
+      "material": true,
+      "category": "communication_lifecycle"
+    },
+    {
+      "id": "provides_notice_of",
+      "label": "Provides Notice Of",
+      "description": "The source document provides formal notice of an event regarding the target document",
+      "sourceTypes": ["renewal_notice", "non_renewal_notice", "termination_notice", "price_increase_notice", "cancellation_request", "cancellation_confirmation", "renewal_confirmation", "email", "letter"],
+      "targetTypes": ["msa", "saas_agreement", "services_agreement", "master_services_agreement", "order_form", "sow", "dpa", "sla"],
+      "directional": true,
+      "material": true,
+      "category": "communication_lifecycle"
+    },
+    {
+      "id": "confirms",
+      "label": "Confirms",
+      "description": "The source document confirms a fact or action regarding the target document",
+      "sourceTypes": ["renewal_confirmation", "cancellation_confirmation", "acceptance_record", "signature_record", "email", "letter", "vendor_portal_message"],
+      "targetTypes": ["renewal_notice", "cancellation_request", "termination_notice", "order_form", "sow", "amendment", "proposal", "quote"],
+      "directional": true,
+      "material": true,
+      "category": "communication_lifecycle"
+    },
+    {
+      "id": "acknowledges",
+      "label": "Acknowledges",
+      "description": "The source document acknowledges receipt or awareness of the target document",
+      "sourceTypes": ["email", "email_thread", "letter", "vendor_portal_message", "signature_record"],
+      "targetTypes": ["termination_notice", "renewal_notice", "price_increase_notice", "cancellation_request", "amendment", "sow", "order_form"],
+      "directional": true,
+      "material": false,
+      "category": "communication_lifecycle"
+    },
+    {
+      "id": "disputes",
+      "label": "Disputes",
+      "description": "The source document disputes a claim or term in the target document",
+      "sourceTypes": ["email", "email_thread", "letter", "vendor_portal_message", "cancellation_request"],
+      "targetTypes": ["invoice", "billing_statement", "price_increase_notice", "termination_notice", "amendment", "renewal_notice"],
+      "directional": true,
+      "material": true,
+      "category": "communication_lifecycle"
+    },
+    {
+      "id": "responds_to",
+      "label": "Responds To",
+      "description": "The source document responds to the target document",
+      "sourceTypes": ["email", "email_thread", "letter", "vendor_portal_message", "amendment", "order_form"],
+      "targetTypes": ["email", "email_thread", "letter", "vendor_portal_message", "proposal", "quote", "cancellation_request", "termination_notice", "renewal_notice"],
+      "directional": true,
+      "material": false,
+      "category": "communication_lifecycle"
+    },
+    {
+      "id": "creates_exception_to",
+      "label": "Creates Exception To",
+      "description": "The source document establishes an exception to a rule in the target document",
+      "sourceTypes": ["amendment", "addendum", "rider", "security_addendum", "change_order"],
+      "targetTypes": ["msa", "saas_agreement", "services_agreement", "master_services_agreement", "order_form", "sow", "dpa", "sla", "security_policy"],
+      "directional": true,
+      "material": true,
+      "category": "legal_logical"
+    },
+    {
+      "id": "limits",
+      "label": "Limits",
+      "description": "The source document narrows the operation of a provision in the target document",
+      "sourceTypes": ["amendment", "addendum", "rider", "security_addendum", "change_order", "sla"],
+      "targetTypes": ["msa", "saas_agreement", "services_agreement", "master_services_agreement", "order_form", "sow", "dpa", "sla"],
+      "directional": true,
+      "material": true,
+      "category": "legal_logical"
+    },
+    {
+      "id": "expands",
+      "label": "Expands",
+      "description": "The source document broadens the operation of a provision in the target document",
+      "sourceTypes": ["amendment", "addendum", "rider", "change_order", "extension", "sow"],
+      "targetTypes": ["msa", "saas_agreement", "services_agreement", "master_services_agreement", "order_form", "sla", "support_agreement"],
+      "directional": true,
+      "material": true,
+      "category": "legal_logical"
+    },
+    {
+      "id": "conditions",
+      "label": "Conditions",
+      "description": "The source document makes the target document conditional on certain events",
+      "sourceTypes": ["amendment", "addendum", "rider", "order_form", "sow"],
+      "targetTypes": ["msa", "saas_agreement", "services_agreement", "master_services_agreement", "order_form", "sla", "dpa"],
+      "directional": true,
+      "material": true,
+      "category": "legal_logical"
+    },
+    {
+      "id": "negates",
+      "label": "Negates",
+      "description": "The source document explicitly removes or negates an obligation/right established elsewhere",
+      "sourceTypes": ["amendment", "addendum", "termination_notice", "cancellation_confirmation"],
+      "targetTypes": ["msa", "saas_agreement", "services_agreement", "master_services_agreement", "order_form", "sow", "dpa", "sla", "obligation"],
+      "directional": true,
+      "material": true,
+      "category": "legal_logical"
+    },
+    {
+      "id": "overrides",
+      "label": "Overrides",
+      "description": "The source document controls despite another provision that would otherwise apply",
+      "sourceTypes": ["amendment", "addendum", "rider", "security_addendum", "sla", "dpa"],
+      "targetTypes": ["msa", "saas_agreement", "services_agreement", "master_services_agreement", "order_form", "sow", "external_terms"],
+      "directional": true,
+      "material": true,
+      "category": "legal_logical"
+    },
+    {
+      "id": "conflicts_with",
+      "label": "Conflicts With",
+      "description": "The source document contains materially incompatible propositions with the target document",
+      "sourceTypes": ["amendment", "order_form", "sow", "dpa", "sla", "email", "letter", "external_terms"],
+      "targetTypes": ["msa", "saas_agreement", "services_agreement", "master_services_agreement", "order_form", "sow", "dpa", "sla", "external_terms", "privacy_policy", "security_policy"],
+      "directional": true,
+      "material": true,
+      "category": "legal_logical"
+    },
+    {
+      "id": "clarifies",
+      "label": "Clarifies",
+      "description": "The source document clarifies an ambiguity in the target document",
+      "sourceTypes": ["amendment", "addendum", "rider", "email", "letter", "vendor_portal_message", "security_addendum"],
+      "targetTypes": ["msa", "saas_agreement", "services_agreement", "master_services_agreement", "order_form", "sow", "dpa", "sla", "external_terms"],
+      "directional": true,
+      "material": true,
+      "category": "legal_logical"
+    },
+    {
+      "id": "interprets",
+      "label": "Interprets",
+      "description": "The source document provides an interpretation of the target document",
+      "sourceTypes": ["email", "email_thread", "letter", "vendor_portal_message", "amendment", "addendum", "security_addendum"],
+      "targetTypes": ["msa", "saas_agreement", "services_agreement", "master_services_agreement", "order_form", "sow", "dpa", "sla", "external_terms"],
+      "directional": true,
+      "material": true,
+      "category": "legal_logical"
+    },
+    {
+      "id": "delegates",
+      "label": "Delegates",
+      "description": "The source document delegates authority or obligation from the target document",
+      "sourceTypes": ["amendment", "addendum", "order_form", "sow", "email", "letter"],
+      "targetTypes": ["msa", "saas_agreement", "services_agreement", "master_services_agreement", "order_form", "support_agreement"],
+      "directional": true,
+      "material": true,
+      "category": "legal_logical"
+    },
+    {
+      "id": "assigns",
+      "label": "Assigns",
+      "description": "The source document assigns rights or obligations under the target document",
+      "sourceTypes": ["amendment", "addendum", "assignment_agreement", "email", "letter"],
+      "targetTypes": ["msa", "saas_agreement", "services_agreement", "master_services_agreement", "order_form", "sow"],
+      "directional": true,
+      "material": true,
+      "category": "legal_logical"
+    },
+    {
+      "id": "precedes",
+      "label": "Precedes",
+      "description": "The source document precedes the target document in time",
+      "sourceTypes": ["msa", "saas_agreement", "order_form", "sow", "amendment", "quote", "proposal"],
+      "targetTypes": ["amendment", "order_form", "sow", "renewal_agreement", "extension", "invoice", "sla", "dpa"],
+      "directional": true,
+      "material": false,
+      "category": "temporal"
+    },
+    {
+      "id": "follows",
+      "label": "Follows",
+      "description": "The source document follows the target document in time",
+      "sourceTypes": ["amendment", "order_form", "sow", "renewal_agreement", "extension", "invoice", "sla", "dpa"],
+      "targetTypes": ["msa", "saas_agreement", "order_form", "sow", "amendment", "quote", "proposal"],
+      "directional": true,
+      "material": false,
+      "category": "temporal"
+    },
+    {
+      "id": "effective_after",
+      "label": "Effective After",
+      "description": "The source document becomes effective after the target document or date",
+      "sourceTypes": ["amendment", "order_form", "sow", "sla", "dpa", "extension", "renewal_agreement"],
+      "targetTypes": ["msa", "saas_agreement", "services_agreement", "master_services_agreement", "order_form", "sow"],
+      "directional": true,
+      "material": true,
+      "category": "temporal"
+    },
+    {
+      "id": "effective_before",
+      "label": "Effective Before",
+      "description": "The source document becomes effective before the target document or date",
+      "sourceTypes": ["amendment", "order_form", "sow", "sla", "dpa"],
+      "targetTypes": ["msa", "saas_agreement", "services_agreement", "master_services_agreement", "order_form", "sow"],
+      "directional": true,
+      "material": true,
+      "category": "temporal"
+    },
+    {
+      "id": "effective_on",
+      "label": "Effective On",
+      "description": "The source document becomes effective on a specific date related to the target document",
+      "sourceTypes": ["amendment", "order_form", "sow", "sla", "dpa", "extension", "renewal_agreement"],
+      "targetTypes": ["msa", "saas_agreement", "services_agreement", "master_services_agreement", "order_form", "sow"],
+      "directional": true,
+      "material": true,
+      "category": "temporal"
+    },
+    {
+      "id": "expires_on",
+      "label": "Expires On",
+      "description": "The source document expires on a date related to the target document",
+      "sourceTypes": ["order_form", "sow", "sla", "dpa", "support_agreement", "purchase_order", "quote", "proposal"],
+      "targetTypes": ["msa", "saas_agreement", "services_agreement", "master_services_agreement", "order_form"],
+      "directional": true,
+      "material": true,
+      "category": "temporal"
+    },
+    {
+      "id": "applies_during",
+      "label": "Applies During",
+      "description": "The source document applies during the term of the target document",
+      "sourceTypes": ["sla", "dpa", "security_addendum", "security_schedule", "support_agreement", "service_schedule", "pricing_schedule"],
+      "targetTypes": ["msa", "saas_agreement", "services_agreement", "master_services_agreement", "order_form", "sow"],
+      "directional": true,
+      "material": true,
+      "category": "temporal"
+    },
+    {
+      "id": "evidences",
+      "label": "Evidences",
+      "description": "The source document provides evidence for the target document or claim",
+      "sourceTypes": ["payment_evidence", "proof_of_payment", "usage_record", "acceptance_record", "signature_record", "receipt", "delivery_confirmation", "email", "letter"],
+      "targetTypes": ["invoice", "billing_statement", "order_form", "sow", "sla", "proposal", "quote", "amendment", "renewal_notice", "termination_notice", "cancellation_request"],
+      "directional": true,
+      "material": true,
+      "category": "evidence"
+    },
+    {
+      "id": "supports",
+      "label": "Supports",
+      "description": "The source document supports the claim or position in the target document",
+      "sourceTypes": ["email", "email_thread", "letter", "vendor_portal_message", "usage_record", "acceptance_record", "signature_record", "payment_evidence"],
+      "targetTypes": ["proposal", "quote", "amendment", "cancellation_request", "termination_notice", "renewal_notice", "price_increase_notice", "dispute"],
+      "directional": true,
+      "material": true,
+      "category": "evidence"
+    },
+    {
+      "id": "contradicts",
+      "label": "Contradicts",
+      "description": "The source document contradicts the claim or position in the target document",
+      "sourceTypes": ["email", "email_thread", "letter", "vendor_portal_message", "usage_record", "payment_evidence", "acceptance_record"],
+      "targetTypes": ["proposal", "quote", "amendment", "cancellation_request", "termination_notice", "renewal_notice", "price_increase_notice", "invoice", "billing_statement"],
+      "directional": true,
+      "material": true,
+      "category": "evidence"
+    },
+    {
+      "id": "proves",
+      "label": "Proves",
+      "description": "The source document proves the claim or position in the target document",
+      "sourceTypes": ["signature_record", "proof_of_payment", "acceptance_record", "delivery_confirmation"],
+      "targetTypes": ["order_form", "sow", "amendment", "invoice", "billing_statement", "cancellation_request", "termination_notice"],
+      "directional": true,
+      "material": true,
+      "category": "evidence"
+    },
+    {
+      "id": "partially_supports",
+      "label": "Partially Supports",
+      "description": "The source document partially supports the claim or position in the target document",
+      "sourceTypes": ["email", "email_thread", "letter", "vendor_portal_message", "usage_record", "acceptance_record"],
+      "targetTypes": ["proposal", "quote", "amendment", "cancellation_request", "termination_notice", "renewal_notice", "price_increase_notice"],
+      "directional": true,
+      "material": true,
+      "category": "evidence"
+    },
+    {
+      "id": "fails_to_support",
+      "label": "Fails To Support",
+      "description": "The source document fails to support the claim or position in the target document",
+      "sourceTypes": ["email", "email_thread", "letter", "vendor_portal_message", "usage_record", "payment_evidence"],
+      "targetTypes": ["proposal", "quote", "amendment", "cancellation_request", "termination_notice", "renewal_notice", "price_increase_notice", "invoice", "billing_statement"],
+      "directional": true,
+      "material": true,
+      "category": "evidence"
+    },
+    {
+      "id": "references_external",
+      "label": "References External",
+      "description": "The source document references an external document or terms",
+      "sourceTypes": ["msa", "saas_agreement", "services_agreement", "master_services_agreement", "order_form", "sow", "dpa", "sla", "amendment", "email", "letter"],
+      "targetTypes": ["external_terms", "privacy_policy", "security_policy", "acceptable_use_policy", "referenced_schedule", "referenced_exhibit", "referenced_annex", "vendor_portal_document", "external_web_terms"],
+      "directional": true,
+      "material": false,
+      "category": "external"
+    },
+    {
+      "id": "incorporates_external",
+      "label": "Incorporates External",
+      "description": "The source document incorporates an external document by reference",
+      "sourceTypes": ["msa", "saas_agreement", "services_agreement", "master_services_agreement", "order_form", "sow", "dpa", "sla", "amendment"],
+      "targetTypes": ["external_terms", "privacy_policy", "security_policy", "acceptable_use_policy", "referenced_schedule", "referenced_exhibit", "referenced_annex", "vendor_portal_document", "external_web_terms"],
+      "directional": true,
+      "material": true,
+      "category": "external"
+    },
+    {
+      "id": "governed_by_external",
+      "label": "Governed By External",
+      "description": "The source document is governed by external terms or law",
+      "sourceTypes": ["msa", "saas_agreement", "services_agreement", "master_services_agreement", "order_form", "sow", "dpa", "sla"],
+      "targetTypes": ["external_terms", "privacy_policy", "security_policy", "acceptable_use_policy", "vendor_portal_document", "external_web_terms"],
+      "directional": true,
+      "material": true,
+      "category": "external"
+    },
+    {
+      "id": "linked_external_terms",
+      "label": "Linked External Terms",
+      "description": "The source document links to external terms",
+      "sourceTypes": ["msa", "saas_agreement", "services_agreement", "master_services_agreement", "order_form", "sow", "dpa", "sla", "vendor_portal_document"],
+      "targetTypes": ["external_terms", "privacy_policy", "security_policy", "acceptable_use_policy", "vendor_portal_document", "external_web_terms"],
+      "directional": true,
+      "material": false,
+      "category": "external"
+    },
+    {
+      "id": "potentially_related",
+      "label": "Potentially Related",
+      "description": "The source document may be related to the target document, but the relationship is not confirmed",
+      "sourceTypes": ["unknown", "unclassified", "other", "email", "email_thread", "letter", "vendor_portal_message", "vendor_portal_document"],
+      "targetTypes": ["unknown", "unclassified", "other", "msa", "saas_agreement", "services_agreement", "order_form", "sow", "dpa", "sla", "amendment"],
+      "directional": true,
+      "material": false,
+      "category": "unknown_review"
+    },
+    {
+      "id": "relationship_uncertain",
+      "label": "Relationship Uncertain",
+      "description": "The relationship between the source and target documents is uncertain",
+      "sourceTypes": ["unknown", "unclassified", "other", "email", "email_thread", "letter", "vendor_portal_message"],
+      "targetTypes": ["unknown", "unclassified", "other", "msa", "saas_agreement", "services_agreement", "order_form", "sow", "dpa", "sla", "amendment"],
+      "directional": true,
+      "material": false,
+      "category": "unknown_review"
+    },
+    {
+      "id": "relationship_unknown",
+      "label": "Relationship Unknown",
+      "description": "The relationship between the source and target documents is unknown",
+      "sourceTypes": ["unknown", "unclassified", "other"],
+      "targetTypes": ["unknown", "unclassified", "other"],
+      "directional": false,
+      "material": false,
+      "category": "unknown_review"
+    }
+  ],
+  "categories": [
+    {
+      "id": "structural",
+      "name": "Structural Relationships",
+      "description": "Relationships defining the structural hierarchy and composition of documents"
+    },
+    {
+      "id": "contractual",
+      "name": "Contractual Relationships",
+      "description": "Relationships defining contractual authority, modification, and lifecycle"
+    },
+    {
+      "id": "commercial",
+      "name": "Commercial Relationships",
+      "description": "Relationships defining commercial and financial interactions"
+    },
+    {
+      "id": "operational",
+      "name": "Operational Relationships",
+      "description": "Relationships defining service delivery, performance, and acceptance"
+    },
+    {
+      "id": "communication_lifecycle",
+      "name": "Communication / Lifecycle Relationships",
+      "description": "Relationships defining communications and lifecycle events"
+    },
+    {
+      "id": "legal_logical",
+      "name": "Legal / Logical Relationships",
+      "description": "Relationships defining legal interpretation, exceptions, and logical operations"
+    },
+    {
+      "id": "temporal",
+      "name": "Temporal Relationships",
+      "description": "Relationships defining temporal ordering and effective periods"
+    },
+    {
+      "id": "evidence",
+      "name": "Evidence Relationships",
+      "description": "Relationships defining evidentiary support, contradiction, and proof"
+    },
+    {
+      "id": "external",
+      "name": "External Relationships",
+      "description": "Relationships with external documents and terms"
+    },
+    {
+      "id": "unknown_review",
+      "name": "Unknown / Review",
+      "description": "Relationships requiring review or with uncertain classification"
+    }
+  ]
+}

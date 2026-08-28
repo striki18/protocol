@@ -1,0 +1,1235 @@
+{
+  "version": "1.0.0",
+  "description": "Priority / Smart Questions - High-value questions the user most urgently wants to know after uploading a contract/vendor document dump",
+  "lastUpdated": "2026-08-28",
+  "questions": [
+    {
+      "id": "pq-contract-001",
+      "question": "What agreements/contracts do we currently have with this vendor?",
+      "category": "contractStatus",
+      "priority": 1,
+      "description": "Identifies all contractual agreements in the vendor relationship",
+      "relatedMasterQuestionIds": [
+        "mq-contractual-001",
+        "mq-contractual-002",
+        "mq-contractual-003"
+      ],
+      "requiredEvidence": [
+        "MSA",
+        "Order Forms",
+        "SOWs",
+        "Amendments"
+      ],
+      "possibleEvidenceSources": [
+        "uploaded-documents",
+        "contract-management-system",
+        "vendor-portal"
+      ],
+      "determinationType": "inventory"
+    },
+    {
+      "id": "pq-contract-002",
+      "question": "Which agreement appears to be currently active?",
+      "category": "contractStatus",
+      "priority": 1,
+      "description": "Determines the governing agreement for the current relationship",
+      "relatedMasterQuestionIds": [
+        "mq-contractual-004",
+        "mq-contractual-005"
+      ],
+      "requiredEvidence": [
+        "MSA effective dates",
+        "Order Form dates",
+        "Amendment dates",
+        "Termination notices"
+      ],
+      "possibleEvidenceSources": [
+        "uploaded-documents"
+      ],
+      "determinationType": "status"
+    },
+    {
+      "id": "pq-contract-003",
+      "question": "When does the current agreement/term end?",
+      "category": "contractStatus",
+      "priority": 1,
+      "description": "Identifies the expiration date of the active agreement",
+      "relatedMasterQuestionIds": [
+        "mq-contractual-006",
+        "mq-contractual-007"
+      ],
+      "requiredEvidence": [
+        "Term clause",
+        "Renewal clause",
+        "Order Form term dates"
+      ],
+      "possibleEvidenceSources": [
+        "uploaded-documents"
+      ],
+      "determinationType": "date"
+    },
+    {
+      "id": "pq-contract-004",
+      "question": "What is the current contractual status?",
+      "category": "contractStatus",
+      "priority": 1,
+      "description": "Summarizes the overall contractual standing",
+      "relatedMasterQuestionIds": [
+        "mq-contractual-008",
+        "mq-lifecycle-001"
+      ],
+      "requiredEvidence": [
+        "All contractual documents",
+        "Lifecycle communications"
+      ],
+      "possibleEvidenceSources": [
+        "uploaded-documents"
+      ],
+      "determinationType": "status"
+    },
+    {
+      "id": "pq-renewal-001",
+      "question": "Does the agreement automatically renew?",
+      "category": "renewal",
+      "priority": 1,
+      "description": "Determines if auto-renewal provisions exist",
+      "relatedMasterQuestionIds": [
+        "mq-lifecycle-002",
+        "mq-lifecycle-003"
+      ],
+      "requiredEvidence": [
+        "Renewal clause",
+        "Term clause"
+      ],
+      "possibleEvidenceSources": [
+        "uploaded-documents"
+      ],
+      "determinationType": "boolean"
+    },
+    {
+      "id": "pq-renewal-002",
+      "question": "When is the next renewal?",
+      "category": "renewal",
+      "priority": 1,
+      "description": "Identifies the next renewal date",
+      "relatedMasterQuestionIds": [
+        "mq-lifecycle-004",
+        "mq-lifecycle-005"
+      ],
+      "requiredEvidence": [
+        "Term dates",
+        "Renewal notice periods"
+      ],
+      "possibleEvidenceSources": [
+        "uploaded-documents"
+      ],
+      "determinationType": "date"
+    },
+    {
+      "id": "pq-renewal-003",
+      "question": "What notice deadline applies to prevent renewal?",
+      "category": "renewal",
+      "priority": 1,
+      "description": "Identifies the notice period required to opt out of auto-renewal",
+      "relatedMasterQuestionIds": [
+        "mq-lifecycle-006",
+        "mq-lifecycle-007"
+      ],
+      "requiredEvidence": [
+        "Renewal notice clause",
+        "Termination for convenience clause"
+      ],
+      "possibleEvidenceSources": [
+        "uploaded-documents"
+      ],
+      "determinationType": "period"
+    },
+    {
+      "id": "pq-renewal-004",
+      "question": "What happens if the renewal deadline is missed?",
+      "category": "renewal",
+      "priority": 2,
+      "description": "Describes consequences of missing the opt-out deadline",
+      "relatedMasterQuestionIds": [
+        "mq-lifecycle-008",
+        "mq-consequences-001"
+      ],
+      "requiredEvidence": [
+        "Renewal clause",
+        "Auto-renewal terms"
+      ],
+      "possibleEvidenceSources": [
+        "uploaded-documents"
+      ],
+      "determinationType": "consequence"
+    },
+    {
+      "id": "pq-termination-001",
+      "question": "Can we terminate/cancel now?",
+      "category": "termination",
+      "priority": 1,
+      "description": "Determines immediate termination rights",
+      "relatedMasterQuestionIds": [
+        "mq-lifecycle-009",
+        "mq-lifecycle-010"
+      ],
+      "requiredEvidence": [
+        "Termination clause",
+        "Term clause",
+        "Order Form terms"
+      ],
+      "possibleEvidenceSources": [
+        "uploaded-documents"
+      ],
+      "determinationType": "boolean"
+    },
+    {
+      "id": "pq-termination-002",
+      "question": "Can we terminate for convenience?",
+      "category": "termination",
+      "priority": 1,
+      "description": "Identifies if termination without cause is permitted",
+      "relatedMasterQuestionIds": [
+        "mq-lifecycle-011",
+        "mq-lifecycle-012"
+      ],
+      "requiredEvidence": [
+        "Termination for convenience clause"
+      ],
+      "possibleEvidenceSources": [
+        "uploaded-documents"
+      ],
+      "determinationType": "boolean"
+    },
+    {
+      "id": "pq-termination-003",
+      "question": "How much notice is required?",
+      "category": "termination",
+      "priority": 1,
+      "description": "Identifies the notice period for termination",
+      "relatedMasterQuestionIds": [
+        "mq-lifecycle-013",
+        "mq-lifecycle-014"
+      ],
+      "requiredEvidence": [
+        "Termination notice clause"
+      ],
+      "possibleEvidenceSources": [
+        "uploaded-documents"
+      ],
+      "determinationType": "period"
+    },
+    {
+      "id": "pq-termination-004",
+      "question": "What method/recipient must be used for termination notice?",
+      "category": "termination",
+      "priority": 2,
+      "description": "Identifies the required delivery method and recipient for valid notice",
+      "relatedMasterQuestionIds": [
+        "mq-lifecycle-015",
+        "mq-lifecycle-016"
+      ],
+      "requiredEvidence": [
+        "Notices clause",
+        "Termination clause"
+      ],
+      "possibleEvidenceSources": [
+        "uploaded-documents"
+      ],
+      "determinationType": "procedure"
+    },
+    {
+      "id": "pq-termination-005",
+      "question": "What happens if the notice deadline is missed?",
+      "category": "termination",
+      "priority": 2,
+      "description": "Describes consequences of missing termination notice deadline",
+      "relatedMasterQuestionIds": [
+        "mq-consequences-002",
+        "mq-consequences-003"
+      ],
+      "requiredEvidence": [
+        "Termination clause",
+        "Renewal clause"
+      ],
+      "possibleEvidenceSources": [
+        "uploaded-documents"
+      ],
+      "determinationType": "consequence"
+    },
+    {
+      "id": "pq-termination-006",
+      "question": "What financial consequences result from termination/cancellation?",
+      "category": "termination",
+      "priority": 1,
+      "description": "Identifies early termination fees, refunds, or other financial impacts",
+      "relatedMasterQuestionIds": [
+        "mq-commercial-001",
+        "mq-commercial-002",
+        "mq-consequences-004"
+      ],
+      "requiredEvidence": [
+        "Termination clause",
+        "Payment terms",
+        "Early termination fee clause"
+      ],
+      "possibleEvidenceSources": [
+        "uploaded-documents"
+      ],
+      "determinationType": "financial"
+    },
+    {
+      "id": "pq-money-001",
+      "question": "What are we paying?",
+      "category": "money",
+      "priority": 1,
+      "description": "Identifies current payment obligations",
+      "relatedMasterQuestionIds": [
+        "mq-commercial-003",
+        "mq-commercial-004",
+        "mq-commercial-005"
+      ],
+      "requiredEvidence": [
+        "Pricing schedule",
+        "Order Forms",
+        "Invoices"
+      ],
+      "possibleEvidenceSources": [
+        "uploaded-documents",
+        "billing-system"
+      ],
+      "determinationType": "financial"
+    },
+    {
+      "id": "pq-money-002",
+      "question": "What is the contractual commitment?",
+      "category": "money",
+      "priority": 1,
+      "description": "Identifies the total committed spend over the term",
+      "relatedMasterQuestionIds": [
+        "mq-commercial-006",
+        "mq-commercial-007"
+      ],
+      "requiredEvidence": [
+        "Order Forms",
+        "Pricing schedules",
+        "MSA pricing terms"
+      ],
+      "possibleEvidenceSources": [
+        "uploaded-documents"
+      ],
+      "determinationType": "financial"
+    },
+    {
+      "id": "pq-money-003",
+      "question": "Are there minimum commitments?",
+      "category": "money",
+      "priority": 1,
+      "description": "Identifies minimum spend, volume, or usage commitments",
+      "relatedMasterQuestionIds": [
+        "mq-commercial-008",
+        "mq-commercial-009"
+      ],
+      "requiredEvidence": [
+        "Minimum commitment clause",
+        "Volume commitments",
+        "SOW scope"
+      ],
+      "possibleEvidenceSources": [
+        "uploaded-documents"
+      ],
+      "determinationType": "boolean"
+    },
+    {
+      "id": "pq-money-004",
+      "question": "Can the vendor increase pricing?",
+      "category": "money",
+      "priority": 1,
+      "description": "Identifies price increase rights and limitations",
+      "relatedMasterQuestionIds": [
+        "mq-commercial-010",
+        "mq-commercial-011"
+      ],
+      "requiredEvidence": [
+        "Price increase clause",
+        "Pricing schedule terms"
+      ],
+      "possibleEvidenceSources": [
+        "uploaded-documents"
+      ],
+      "determinationType": "boolean"
+    },
+    {
+      "id": "pq-money-005",
+      "question": "Are there upcoming price changes?",
+      "category": "money",
+      "priority": 2,
+      "description": "Identifies scheduled or notified price changes",
+      "relatedMasterQuestionIds": [
+        "mq-commercial-012",
+        "mq-commercial-013"
+      ],
+      "requiredEvidence": [
+        "Price increase notices",
+        "Pricing schedule effective dates",
+        "Amendment pricing"
+      ],
+      "possibleEvidenceSources": [
+        "uploaded-documents",
+        "vendor-communications"
+      ],
+      "determinationType": "date"
+    },
+    {
+      "id": "pq-money-006",
+      "question": "Do available invoices/payment evidence appear consistent with contractual terms?",
+      "category": "money",
+      "priority": 2,
+      "description": "Compares actual billing against contractual pricing",
+      "relatedMasterQuestionIds": [
+        "mq-commercial-014",
+        "mq-commercial-015",
+        "mq-evidence-001"
+      ],
+      "requiredEvidence": [
+        "Invoices",
+        "Receipts",
+        "Contractual pricing terms"
+      ],
+      "possibleEvidenceSources": [
+        "uploaded-documents",
+        "accounts-payable-system"
+      ],
+      "determinationType": "consistency"
+    },
+    {
+      "id": "pq-obligations-001",
+      "question": "What are our major obligations?",
+      "category": "obligations",
+      "priority": 1,
+      "description": "Summarizes customer's key contractual obligations",
+      "relatedMasterQuestionIds": [
+        "mq-obligations-001",
+        "mq-obligations-002",
+        "mq-obligations-003"
+      ],
+      "requiredEvidence": [
+        "MSA obligations sections",
+        "SOW deliverables",
+        "Order Form commitments"
+      ],
+      "possibleEvidenceSources": [
+        "uploaded-documents"
+      ],
+      "determinationType": "summary"
+    },
+    {
+      "id": "pq-obligations-002",
+      "question": "What are the vendor's major obligations?",
+      "category": "obligations",
+      "priority": 1,
+      "description": "Summarizes vendor's key contractual obligations",
+      "relatedMasterQuestionIds": [
+        "mq-obligations-004",
+        "mq-obligations-005",
+        "mq-obligations-006"
+      ],
+      "requiredEvidence": [
+        "MSA obligations sections",
+        "SLA commitments",
+        "SOW deliverables"
+      ],
+      "possibleEvidenceSources": [
+        "uploaded-documents"
+      ],
+      "determinationType": "summary"
+    },
+    {
+      "id": "pq-obligations-003",
+      "question": "Are there usage, volume, minimum-spend or other commitments?",
+      "category": "obligations",
+      "priority": 1,
+      "description": "Identifies quantified commitments",
+      "relatedMasterQuestionIds": [
+        "mq-commercial-008",
+        "mq-commercial-009",
+        "mq-obligations-007"
+      ],
+      "requiredEvidence": [
+        "Volume commitments",
+        "Minimum spend clauses",
+        "Usage commitments"
+      ],
+      "possibleEvidenceSources": [
+        "uploaded-documents"
+      ],
+      "determinationType": "inventory"
+    },
+    {
+      "id": "pq-obligations-004",
+      "question": "What happens if either side fails to perform?",
+      "category": "obligations",
+      "priority": 2,
+      "description": "Identifies remedies for breach or non-performance",
+      "relatedMasterQuestionIds": [
+        "mq-remedies-001",
+        "mq-remedies-002",
+        "mq-consequences-005"
+      ],
+      "requiredEvidence": [
+        "Remedies clause",
+        "Breach provisions",
+        "SLA remedies"
+      ],
+      "possibleEvidenceSources": [
+        "uploaded-documents"
+      ],
+      "determinationType": "consequence"
+    },
+    {
+      "id": "pq-risk-001",
+      "question": "What are the major contractual risks?",
+      "category": "risk",
+      "priority": 1,
+      "description": "Identifies key risk areas in the contractual relationship",
+      "relatedMasterQuestionIds": [
+        "mq-risk-001",
+        "mq-risk-002",
+        "mq-risk-003"
+      ],
+      "requiredEvidence": [
+        "Liability clauses",
+        "Indemnity clauses",
+        "Termination provisions"
+      ],
+      "possibleEvidenceSources": [
+        "uploaded-documents"
+      ],
+      "determinationType": "summary"
+    },
+    {
+      "id": "pq-risk-002",
+      "question": "What is our liability exposure?",
+      "category": "risk",
+      "priority": 1,
+      "description": "Identifies liability caps, exclusions, and uncapped exposures",
+      "relatedMasterQuestionIds": [
+        "mq-risk-004",
+        "mq-risk-005",
+        "mq-risk-006"
+      ],
+      "requiredEvidence": [
+        "Limitation of liability clause",
+        "Indemnity clauses",
+        "Exclusions"
+      ],
+      "possibleEvidenceSources": [
+        "uploaded-documents"
+      ],
+      "determinationType": "financial"
+    },
+    {
+      "id": "pq-risk-003",
+      "question": "What indemnities apply?",
+      "category": "risk",
+      "priority": 1,
+      "description": "Identifies indemnification obligations in both directions",
+      "relatedMasterQuestionIds": [
+        "mq-risk-007",
+        "mq-risk-008"
+      ],
+      "requiredEvidence": [
+        "Indemnity clauses",
+        "IP indemnity",
+        "Data/privacy indemnity"
+      ],
+      "possibleEvidenceSources": [
+        "uploaded-documents"
+      ],
+      "determinationType": "inventory"
+    },
+    {
+      "id": "pq-risk-004",
+      "question": "What important security/data/privacy obligations exist?",
+      "category": "risk",
+      "priority": 1,
+      "description": "Identifies data protection, security, and privacy commitments",
+      "relatedMasterQuestionIds": [
+        "mq-risk-009",
+        "mq-risk-010",
+        "mq-dpa-001"
+      ],
+      "requiredEvidence": [
+        "DPA",
+        "Security addendum",
+        "Privacy policy references"
+      ],
+      "possibleEvidenceSources": [
+        "uploaded-documents"
+      ],
+      "determinationType": "summary"
+    },
+    {
+      "id": "pq-risk-005",
+      "question": "Are there material restrictions or commitments we should know about?",
+      "category": "risk",
+      "priority": 2,
+      "description": "Identifies non-compete, exclusivity, or other restrictive covenants",
+      "relatedMasterQuestionIds": [
+        "mq-risk-011",
+        "mq-risk-012",
+        "mq-obligations-008"
+      ],
+      "requiredEvidence": [
+        "Restrictive covenants",
+        "Exclusivity clauses",
+        "Non-compete clauses"
+      ],
+      "possibleEvidenceSources": [
+        "uploaded-documents"
+      ],
+      "determinationType": "inventory"
+    },
+    {
+      "id": "pq-changes-001",
+      "question": "Did an amendment change an important term?",
+      "category": "changes",
+      "priority": 1,
+      "description": "Identifies material amendments to key provisions",
+      "relatedMasterQuestionIds": [
+        "mq-contractual-009",
+        "mq-contractual-010"
+      ],
+      "requiredEvidence": [
+        "All amendments",
+        "Original terms",
+        "Amended terms"
+      ],
+      "possibleEvidenceSources": [
+        "uploaded-documents"
+      ],
+      "determinationType": "comparison"
+    },
+    {
+      "id": "pq-changes-002",
+      "question": "Do any available documents appear to contradict one another?",
+      "category": "changes",
+      "priority": 1,
+      "description": "Identifies potential contradictions across documents",
+      "relatedMasterQuestionIds": [
+        "mq-evidence-002",
+        "mq-conflict-001"
+      ],
+      "requiredEvidence": [
+        "All contractual documents",
+        "Commercial documents",
+        "Operational records"
+      ],
+      "possibleEvidenceSources": [
+        "uploaded-documents"
+      ],
+      "determinationType": "conflict"
+    },
+    {
+      "id": "pq-changes-003",
+      "question": "Does any document appear to override or supersede another?",
+      "category": "changes",
+      "priority": 1,
+      "description": "Identifies precedence/supersession relationships",
+      "relatedMasterQuestionIds": [
+        "mq-contractual-011",
+        "mq-precedence-001"
+      ],
+      "requiredEvidence": [
+        "Entire agreement clause",
+        "Order of precedence clause",
+        "Amendment terms"
+      ],
+      "possibleEvidenceSources": [
+        "uploaded-documents"
+      ],
+      "determinationType": "precedence"
+    },
+    {
+      "id": "pq-changes-004",
+      "question": "Are there materially ambiguous provisions?",
+      "category": "changes",
+      "priority": 2,
+      "description": "Identifies provisions with unclear or multiple reasonable interpretations",
+      "relatedMasterQuestionIds": [
+        "mq-ambiguity-001",
+        "mq-ambiguity-002"
+      ],
+      "requiredEvidence": [
+        "All contractual provisions"
+      ],
+      "possibleEvidenceSources": [
+        "uploaded-documents"
+      ],
+      "determinationType": "ambiguity"
+    },
+    {
+      "id": "pq-completeness-001",
+      "question": "Do we appear to have the important documents for this relationship?",
+      "category": "completeness",
+      "priority": 1,
+      "description": "Assesses document coverage against expected ecosystem",
+      "relatedMasterQuestionIds": [
+        "mq-inventory-001",
+        "mq-inventory-002"
+      ],
+      "requiredEvidence": [
+        "Uploaded document inventory",
+        "Expected ecosystem model"
+      ],
+      "possibleEvidenceSources": [
+        "uploaded-documents",
+        "ecosystem-model"
+      ],
+      "determinationType": "assessment"
+    },
+    {
+      "id": "pq-completeness-002",
+      "question": "What important documents are missing?",
+      "category": "completeness",
+      "priority": 1,
+      "description": "Identifies gaps in document coverage",
+      "relatedMasterQuestionIds": [
+        "mq-inventory-003",
+        "mq-inventory-004"
+      ],
+      "requiredEvidence": [
+        "Expected ecosystem model",
+        "Uploaded document inventory"
+      ],
+      "possibleEvidenceSources": [
+        "ecosystem-model",
+        "uploaded-documents"
+      ],
+      "determinationType": "gap-analysis"
+    },
+    {
+      "id": "pq-completeness-003",
+      "question": "Which important questions cannot currently be answered because evidence is missing?",
+      "category": "completeness",
+      "priority": 1,
+      "description": "Maps unanswered priority questions to missing evidence",
+      "relatedMasterQuestionIds": [
+        "mq-evidence-003",
+        "mq-evidence-004"
+      ],
+      "requiredEvidence": [
+        "Priority questions",
+        "Available evidence inventory"
+      ],
+      "possibleEvidenceSources": [
+        "priority-questions",
+        "uploaded-documents"
+      ],
+      "determinationType": "gap-analysis"
+    },
+    {
+      "id": "pq-completeness-004",
+      "question": "Where would the missing information most likely be found?",
+      "category": "completeness",
+      "priority": 2,
+      "description": "Suggests sources for missing evidence",
+      "relatedMasterQuestionIds": [
+        "mq-evidence-005",
+        "mq-evidence-006"
+      ],
+      "requiredEvidence": [
+        "Missing document types",
+        "Typical document locations"
+      ],
+      "possibleEvidenceSources": [
+        "ecosystem-model",
+        "vendor-portal",
+        "internal-systems"
+      ],
+      "determinationType": "guidance"
+    },
+    {
+      "id": "pq-completeness-005",
+      "question": "What should the user do next to obtain it?",
+      "category": "completeness",
+      "priority": 2,
+      "description": "Provides actionable next steps for obtaining missing evidence",
+      "relatedMasterQuestionIds": [
+        "mq-evidence-007",
+        "mq-user-action-001"
+      ],
+      "requiredEvidence": [
+        "Missing evidence inventory",
+        "Available acquisition methods"
+      ],
+      "possibleEvidenceSources": [
+        "ecosystem-model",
+        "vendor-contact-info"
+      ],
+      "determinationType": "action"
+    },
+    {
+      "id": "pq-amendments-001",
+      "question": "Have there been amendments, and do they materially change key terms?",
+      "category": "amendments",
+      "priority": 1,
+      "description": "Identifies amendments and their impact on critical provisions",
+      "relatedMasterQuestionIds": [
+        "mq-contractual-009",
+        "mq-contractual-010",
+        "mq-amendment-001"
+      ],
+      "requiredEvidence": [
+        "All amendments",
+        "Original terms",
+        "Amended terms",
+        "Amendment effective dates"
+      ],
+      "possibleEvidenceSources": [
+        "uploaded-documents"
+      ],
+      "determinationType": "comparison"
+    },
+    {
+      "id": "pq-amendments-002",
+      "question": "Are all amendments properly executed and in effect?",
+      "category": "amendments",
+      "priority": 2,
+      "description": "Verifies amendment validity: signatures, authority, effective dates",
+      "relatedMasterQuestionIds": [
+        "mq-amendment-002",
+        "mq-amendment-003"
+      ],
+      "requiredEvidence": [
+        "Executed amendments",
+        "Signature pages",
+        "Authorization evidence",
+        "Effective date clauses"
+      ],
+      "possibleEvidenceSources": [
+        "uploaded-documents"
+      ],
+      "determinationType": "validation"
+    },
+    {
+      "id": "pq-conflicts-001",
+      "question": "Are there direct contradictions between provisions?",
+      "category": "conflicts",
+      "priority": 1,
+      "description": "Identifies provisions that cannot simultaneously be true or given effect",
+      "relatedMasterQuestionIds": [
+        "mq-conflict-001",
+        "mq-conflict-002",
+        "mq-evidence-002"
+      ],
+      "requiredEvidence": [
+        "All contractual provisions",
+        "Cross-document comparison"
+      ],
+      "possibleEvidenceSources": [
+        "uploaded-documents"
+      ],
+      "determinationType": "conflict"
+    },
+    {
+      "id": "pq-conflicts-002",
+      "question": "Does a later document override or create an exception to an earlier one?",
+      "category": "conflicts",
+      "priority": 1,
+      "description": "Identifies overrides, exceptions, and notwithstanding clauses across documents",
+      "relatedMasterQuestionIds": [
+        "mq-conflict-003",
+        "mq-conflict-004",
+        "mq-precedence-001"
+      ],
+      "requiredEvidence": [
+        "All documents",
+        "Precedence clauses",
+        "Notwithstanding clauses",
+        "Exception language"
+      ],
+      "possibleEvidenceSources": [
+        "uploaded-documents"
+      ],
+      "determinationType": "precedence"
+    },
+    {
+      "id": "pq-assignment-001",
+      "question": "Can either party assign the agreement?",
+      "category": "assignment",
+      "priority": 1,
+      "description": "Identifies assignment rights, restrictions, and consent requirements",
+      "relatedMasterQuestionIds": [
+        "mq-assignment-001",
+        "mq-assignment-002"
+      ],
+      "requiredEvidence": [
+        "Assignment clause",
+        "Change of control provisions",
+        "Consent requirements"
+      ],
+      "possibleEvidenceSources": [
+        "uploaded-documents"
+      ],
+      "determinationType": "boolean"
+    },
+    {
+      "id": "pq-assignment-002",
+      "question": "Does a change of control trigger assignment restrictions?",
+      "category": "assignment",
+      "priority": 1,
+      "description": "Determines if change of control is treated as an assignment requiring consent",
+      "relatedMasterQuestionIds": [
+        "mq-assignment-003",
+        "mq-assignment-004"
+      ],
+      "requiredEvidence": [
+        "Change of control clause",
+        "Assignment clause",
+        "Definition of assignment"
+      ],
+      "possibleEvidenceSources": [
+        "uploaded-documents"
+      ],
+      "determinationType": "interpretive"
+    },
+    {
+      "id": "pq-subcontracting-001",
+      "question": "Can the vendor subcontract, and are there flow-down requirements?",
+      "category": "subcontracting",
+      "priority": 1,
+      "description": "Identifies subcontracting rights and flow-down obligations",
+      "relatedMasterQuestionIds": [
+        "mq-subcontracting-001",
+        "mq-subcontracting-002"
+      ],
+      "requiredEvidence": [
+        "Subcontracting clause",
+        "Flow-down requirements",
+        "Approved subcontractor lists"
+      ],
+      "possibleEvidenceSources": [
+        "uploaded-documents"
+      ],
+      "determinationType": "inventory"
+    },
+    {
+      "id": "pq-insurance-001",
+      "question": "What insurance is required, and is evidence of coverage available?",
+      "category": "insurance",
+      "priority": 1,
+      "description": "Identifies required insurance types, limits, and certificates of insurance",
+      "relatedMasterQuestionIds": [
+        "mq-insurance-001",
+        "mq-insurance-002"
+      ],
+      "requiredEvidence": [
+        "Insurance requirements clause",
+        "Certificates of insurance",
+        "Endorsements",
+        "Waivers of subrogation"
+      ],
+      "possibleEvidenceSources": [
+        "uploaded-documents",
+        "vendor-portal"
+      ],
+      "determinationType": "inventory"
+    },
+    {
+      "id": "pq-force-majeure-001",
+      "question": "What events constitute force majeure, and what are the consequences?",
+      "category": "forceMajeure",
+      "priority": 1,
+      "description": "Identifies force majeure events, notice requirements, and suspension/termination rights",
+      "relatedMasterQuestionIds": [
+        "mq-force-majeure-001",
+        "mq-force-majeure-002"
+      ],
+      "requiredEvidence": [
+        "Force majeure clause",
+        "Notice requirements",
+        "Termination after force majeure"
+      ],
+      "possibleEvidenceSources": [
+        "uploaded-documents"
+      ],
+      "determinationType": "summary"
+    },
+    {
+      "id": "pq-governing-law-001",
+      "question": "What is the governing law and jurisdiction?",
+      "category": "governingLaw",
+      "priority": 1,
+      "description": "Identifies the chosen governing law and forum for disputes",
+      "relatedMasterQuestionIds": [
+        "mq-governing-law-001",
+        "mq-governing-law-002"
+      ],
+      "requiredEvidence": [
+        "Governing law clause",
+        "Jurisdiction clause",
+        "Venue provisions"
+      ],
+      "possibleEvidenceSources": [
+        "uploaded-documents"
+      ],
+      "determinationType": "legal"
+    },
+    {
+      "id": "pq-dispute-resolution-001",
+      "question": "What is the dispute resolution mechanism (litigation, arbitration, mediation)?",
+      "category": "disputeResolution",
+      "priority": 1,
+      "description": "Determines the required dispute resolution process",
+      "relatedMasterQuestionIds": [
+        "mq-dispute-resolution-001",
+        "mq-dispute-resolution-002"
+      ],
+      "requiredEvidence": [
+        "Dispute resolution clause",
+        "Arbitration agreement",
+        "Mediation requirements"
+      ],
+      "possibleEvidenceSources": [
+        "uploaded-documents"
+      ],
+      "determinationType": "procedure"
+    },
+    {
+      "id": "pq-audit-rights-001",
+      "question": "What audit rights exist, and have audits been performed?",
+      "category": "auditRights",
+      "priority": 1,
+      "description": "Identifies audit scope, frequency, and any audit reports or findings",
+      "relatedMasterQuestionIds": [
+        "mq-audit-rights-001",
+        "mq-audit-rights-002"
+      ],
+      "requiredEvidence": [
+        "Audit rights clause",
+        "Audit reports",
+        "SOC reports",
+        "Compliance certifications"
+      ],
+      "possibleEvidenceSources": [
+        "uploaded-documents",
+        "vendor-portal"
+      ],
+      "determinationType": "inventory"
+    },
+    {
+      "id": "pq-transition-001",
+      "question": "What transition/exit assistance is required upon termination/expiration?",
+      "category": "transition",
+      "priority": 1,
+      "description": "Identifies transition obligations, data return, and wind-down commitments",
+      "relatedMasterQuestionIds": [
+        "mq-transition-001",
+        "mq-transition-002",
+        "mq-data-return-001"
+      ],
+      "requiredEvidence": [
+        "Transition clause",
+        "Exit assistance provisions",
+        "Data return/deletion clauses",
+        "Wind-down schedule"
+      ],
+      "possibleEvidenceSources": [
+        "uploaded-documents"
+      ],
+      "determinationType": "summary"
+    },
+    {
+      "id": "pq-warranties-001",
+      "question": "What warranties and representations are made by each party?",
+      "category": "warranties",
+      "priority": 1,
+      "description": "Identifies express warranties, representations, and disclaimers",
+      "relatedMasterQuestionIds": [
+        "mq-warranties-001",
+        "mq-warranties-002"
+      ],
+      "requiredEvidence": [
+        "Warranties clause",
+        "Representations clause",
+        "Disclaimer of warranties",
+        "SLA warranties"
+      ],
+      "possibleEvidenceSources": [
+        "uploaded-documents"
+      ],
+      "determinationType": "inventory"
+    },
+    {
+      "id": "pq-data-return-001",
+      "question": "What data return and deletion obligations exist on exit?",
+      "category": "dataReturn",
+      "priority": 1,
+      "description": "Identifies data return format, timeline, and deletion/certification requirements",
+      "relatedMasterQuestionIds": [
+        "mq-data-return-001",
+        "mq-data-deletion-001"
+      ],
+      "requiredEvidence": [
+        "Data return clause",
+        "Data deletion clause",
+        "DPA provisions",
+        "Transition obligations"
+      ],
+      "possibleEvidenceSources": [
+        "uploaded-documents"
+      ],
+      "determinationType": "summary"
+    },
+    {
+      "id": "pq-exclusivity-001",
+      "question": "Are there exclusivity or material commitment restrictions?",
+      "category": "exclusivity",
+      "priority": 1,
+      "description": "Identifies exclusivity, non-compete, or material commitment restrictions",
+      "relatedMasterQuestionIds": [
+        "mq-exclusivity-001",
+        "mq-exclusivity-002"
+      ],
+      "requiredEvidence": [
+        "Exclusivity clause",
+        "Non-compete clause",
+        "Material commitment provisions",
+        "Territory restrictions"
+      ],
+      "possibleEvidenceSources": [
+        "uploaded-documents"
+      ],
+      "determinationType": "inventory"
+    }
+  ],
+  "categories": [
+    {
+      "id": "contractStatus",
+      "name": "Contract Status",
+      "description": "Current contractual standing and active agreements",
+      "order": 1
+    },
+    {
+      "id": "renewal",
+      "name": "Renewal",
+      "description": "Auto-renewal, renewal dates, and notice deadlines",
+      "order": 2
+    },
+    {
+      "id": "termination",
+      "name": "Termination / Cancellation",
+      "description": "Termination rights, notice requirements, and financial consequences",
+      "order": 3
+    },
+    {
+      "id": "money",
+      "name": "Money",
+      "description": "Payment obligations, commitments, pricing, and billing consistency",
+      "order": 4
+    },
+    {
+      "id": "obligations",
+      "name": "Obligations",
+      "description": "Key obligations for both parties and non-performance consequences",
+      "order": 5
+    },
+    {
+      "id": "risk",
+      "name": "Risk",
+      "description": "Liability, indemnities, security/privacy, and restrictive covenants",
+      "order": 6
+    },
+    {
+      "id": "changes",
+      "name": "Changes / Conflicts",
+      "description": "Amendments, contradictions, precedence, and ambiguities",
+      "order": 7
+    },
+    {
+      "id": "amendments",
+      "name": "Amendments",
+      "description": "Amendment history and material changes to key terms",
+      "order": 8
+    },
+    {
+      "id": "conflicts",
+      "name": "Contradictions / Conflicts",
+      "description": "Direct contradictions, overrides, and exceptions across documents",
+      "order": 9
+    },
+    {
+      "id": "assignment",
+      "name": "Assignment / Change of Control",
+      "description": "Assignment rights, restrictions, and change of control provisions",
+      "order": 10
+    },
+    {
+      "id": "subcontracting",
+      "name": "Subcontracting",
+      "description": "Subcontracting rights and flow-down requirements",
+      "order": 11
+    },
+    {
+      "id": "insurance",
+      "name": "Insurance",
+      "description": "Required insurance coverage and evidence of compliance",
+      "order": 12
+    },
+    {
+      "id": "forceMajeure",
+      "name": "Force Majeure",
+      "description": "Force majeure events, notice, and consequences",
+      "order": 13
+    },
+    {
+      "id": "governingLaw",
+      "name": "Governing Law",
+      "description": "Governing law and jurisdiction",
+      "order": 14
+    },
+    {
+      "id": "disputeResolution",
+      "name": "Dispute Resolution",
+      "description": "Dispute resolution mechanism and procedures",
+      "order": 15
+    },
+    {
+      "id": "auditRights",
+      "name": "Audit Rights",
+      "description": "Audit rights, scope, and audit history",
+      "order": 16
+    },
+    {
+      "id": "transition",
+      "name": "Transition / Exit Assistance",
+      "description": "Transition obligations, data return, and wind-down commitments",
+      "order": 17
+    },
+    {
+      "id": "warranties",
+      "name": "Warranties / Representations",
+      "description": "Express warranties, representations, and disclaimers",
+      "order": 18
+    },
+    {
+      "id": "dataReturn",
+      "name": "Data Return / Deletion",
+      "description": "Data return and deletion obligations on exit",
+      "order": 19
+    },
+    {
+      "id": "exclusivity",
+      "name": "Exclusivity / Material Commitments",
+      "description": "Exclusivity, non-compete, and material commitment restrictions",
+      "order": 20
+    },
+    {
+      "id": "completeness",
+      "name": "Completeness / Missing Information",
+      "description": "Document coverage assessment and actionable next steps",
+      "order": 21
+    }
+  ]
+}

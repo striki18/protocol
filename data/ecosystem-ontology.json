@@ -1,0 +1,315 @@
+{
+  "version": "1.0.0",
+  "description": "Contract/Vendor Ecosystem Ontology - defines what may belong to a specific vendor/contract relationship",
+  "lastUpdated": "2026-08-28",
+  "categories": [
+    {
+      "id": "contractual",
+      "name": "Contractual",
+      "description": "Core contractual agreements and legal instruments",
+      "order": 1,
+      "subCategories": [
+        {
+          "id": "governing_agreements",
+          "name": "Governing Agreements",
+          "description": "Master agreements, framework agreements, and primary contractual instruments",
+          "expectedDocumentTypes": ["master_services_agreement", "framework_agreement", "master_purchase_agreement", "master_subscription_agreement", "general_terms_agreement"],
+          "multipleInstancesAllowed": false
+        },
+        {
+          "id": "transaction_commercial_agreements",
+          "name": "Transaction / Commercial Agreements",
+          "description": "Documents that create specific commercial transactions under the governing agreement",
+          "expectedDocumentTypes": ["order_form", "statement_of_work", "purchase_order", "service_order", "quote", "proposal", "change_order"],
+          "multipleInstancesAllowed": true
+        },
+        {
+          "id": "scope_delivery",
+          "name": "Scope / Delivery",
+          "description": "Documents defining scope, specifications, acceptance criteria, and delivery terms",
+          "expectedDocumentTypes": ["scope_of_work", "specifications", "requirements_document", "acceptance_criteria", "delivery_schedule", "milestone_schedule", "functional_specifications", "technical_specifications"],
+          "multipleInstancesAllowed": true
+        },
+        {
+          "id": "modification",
+          "name": "Modification",
+          "description": "Amendments, addenda, and modifications to the contractual relationship",
+          "expectedDocumentTypes": ["amendment", "addendum", "supplement", "modification_agreement", "side_letter", "waiver", "consent"],
+          "multipleInstancesAllowed": true
+        },
+        {
+          "id": "specialized_legal",
+          "name": "Specialized Legal",
+          "description": "Specialized legal agreements for specific domains",
+          "expectedDocumentTypes": ["data_processing_addendum", "business_associate_agreement", "non_disclosure_agreement", "intellectual_property_agreement", "escrow_agreement", "reseller_agreement", "referral_agreement", "channel_partner_agreement", "professional_services_agreement", "maintenance_agreement", "support_agreement"],
+          "multipleInstancesAllowed": true
+        },
+        {
+          "id": "supporting_legal",
+          "name": "Supporting Legal",
+          "description": "Supporting legal documents and evidence",
+          "expectedDocumentTypes": ["certificate_of_incorporation", "certificate_of_good_standing", "authorization_resolution", "power_of_attorney", "legal_opinion", "compliance_certificate", "insurance_certificate", "financial_statements"],
+          "multipleInstancesAllowed": true
+        }
+      ]
+    },
+    {
+      "id": "commercial",
+      "name": "Commercial",
+      "description": "Commercial terms, pricing, ordering, billing, and payment",
+      "order": 2,
+      "subCategories": [
+        {
+          "id": "pricing",
+          "name": "Pricing",
+          "description": "Pricing models, rate cards, fee schedules, and pricing mechanisms",
+          "expectedDocumentTypes": ["pricing_schedule", "rate_card", "fee_schedule", "price_list", "pricing_attachment", "pricing_exhibit", "discount_schedule", "mfn_provisions", "benchmarking_provisions"],
+          "multipleInstancesAllowed": true
+        },
+        {
+          "id": "ordering",
+          "name": "Ordering",
+          "description": "Order management, quotes, proposals, and order confirmation documents",
+          "expectedDocumentTypes": ["quote", "proposal", "order_confirmation", "order_acknowledgment", "purchase_order", "change_order", "renewal_quote", "upgrade_quote"],
+          "multipleInstancesAllowed": true
+        },
+        {
+          "id": "billing",
+          "name": "Billing",
+          "description": "Invoicing, billing statements, and billing-related documents",
+          "expectedDocumentTypes": ["invoice", "billing_statement", "credit_memo", "debit_memo", "adjustment_invoice", "proforma_invoice", "recurring_invoice", "usage_bill", "true_up_statement"],
+          "multipleInstancesAllowed": true
+        },
+        {
+          "id": "payment",
+          "name": "Payment",
+          "description": "Payment records, receipts, and payment-related evidence",
+          "expectedDocumentTypes": ["payment_receipt", "wire_confirmation", "ach_confirmation", "check_copy", "payment_schedule", "payment_plan", "collection_letter", "payment_dispute"],
+          "multipleInstancesAllowed": true
+        },
+        {
+          "id": "financial_evidence",
+          "name": "Financial Evidence",
+          "description": "Financial documentation supporting commercial terms",
+          "expectedDocumentTypes": ["purchase_order_history", "spend_analysis", "budget_approval", "cost_allocation", "roi_analysis", "tco_analysis", "financial_model", "audit_findings"],
+          "multipleInstancesAllowed": true
+        }
+      ]
+    },
+    {
+      "id": "lifecycle",
+      "name": "Lifecycle",
+      "description": "Contract lifecycle events: renewal, termination, cancellation, expiration, reinstatement",
+      "order": 3,
+      "subCategories": [
+        {
+          "id": "renewal",
+          "name": "Renewal",
+          "description": "Renewal notices, elections, and renewal-related documents",
+          "expectedDocumentTypes": ["renewal_notice", "renewal_agreement", "renewal_amendment", "auto_renewal_waiver", "renewal_negotiation", "renewal_quote", "non_renewal_notice"],
+          "multipleInstancesAllowed": true
+        },
+        {
+          "id": "termination",
+          "name": "Termination",
+          "description": "Termination notices, agreements, and termination-related documents",
+          "expectedDocumentTypes": ["termination_notice", "termination_agreement", "termination_for_convenience", "termination_for_cause", "termination_acceptance", "cure_notice", "cure_response", "termination_effective_date"],
+          "multipleInstancesAllowed": true
+        },
+        {
+          "id": "cancellation",
+          "name": "Cancellation",
+          "description": "Cancellation notices and cancellation-related documents",
+          "expectedDocumentTypes": ["cancellation_notice", "cancellation_agreement", "cancellation_confirmation", "order_cancellation", "service_cancellation", "subscription_cancellation"],
+          "multipleInstancesAllowed": true
+        },
+        {
+          "id": "expiration",
+          "name": "Expiration",
+          "description": "Expiration notices and natural expiration documentation",
+          "expectedDocumentTypes": ["expiration_notice", "expiration_confirmation", "term_end_confirmation", "wind_down_plan"],
+          "multipleInstancesAllowed": true
+        },
+        {
+          "id": "reinstatement",
+          "name": "Reinstatement",
+          "description": "Reinstatement agreements and related documents",
+          "expectedDocumentTypes": ["reinstatement_agreement", "reinstatement_notice", "reinstatement_conditions", "cure_and_reinstatement"],
+          "multipleInstancesAllowed": true
+        }
+      ]
+    },
+    {
+      "id": "operational",
+      "name": "Operational",
+      "description": "Operational delivery, performance, usage, support, and compliance/audit evidence",
+      "order": 4,
+      "subCategories": [
+        {
+          "id": "delivery_acceptance",
+          "name": "Delivery / Acceptance",
+          "description": "Delivery confirmations, acceptance certificates, and acceptance-related documents",
+          "expectedDocumentTypes": ["delivery_confirmation", "acceptance_certificate", "acceptance_test_results", "user_acceptance_test", "provisional_acceptance", "final_acceptance", "delivery_receipt", "installation_confirmation"],
+          "multipleInstancesAllowed": true
+        },
+        {
+          "id": "performance",
+          "name": "Performance",
+          "description": "Performance reports, SLA reports, and performance-related evidence",
+          "expectedDocumentTypes": ["sla_report", "performance_report", "service_credit_calculation", "downtime_log", "incident_report", "root_cause_analysis", "performance_dashboard", "kpi_report", "service_level_report"],
+          "multipleInstancesAllowed": true
+        },
+        {
+          "id": "usage",
+          "name": "Usage",
+          "description": "Usage reports, consumption data, and usage-related evidence",
+          "expectedDocumentTypes": ["usage_report", "consumption_report", "metering_data", "api_usage_log", "storage_usage", "bandwidth_usage", "user_count_report", "feature_usage", "true_up_data"],
+          "multipleInstancesAllowed": true
+        },
+        {
+          "id": "support",
+          "name": "Support",
+          "description": "Support tickets, support agreements, and support-related documents",
+          "expectedDocumentTypes": ["support_ticket", "support_agreement", "support_plan", "escalation_procedure", "support_contact_list", "support_sla", "maintenance_window", "release_notes", "patch_notes", "bug_fix_confirmation"],
+          "multipleInstancesAllowed": true
+        },
+        {
+          "id": "compliance_audit_evidence",
+          "name": "Compliance / Audit Evidence",
+          "description": "Compliance certifications, audit reports, and regulatory evidence",
+          "expectedDocumentTypes": ["soc_report", "iso_certification", "pci_attestation", "hipaa_compliance", "gdpr_compliance", "audit_report", "penetration_test", "vulnerability_scan", "compliance_certificate", "regulatory_filing", "certification_renewal", "attestation_letter"],
+          "multipleInstancesAllowed": true
+        }
+      ]
+    },
+    {
+      "id": "external_referenced",
+      "name": "External / Referenced",
+      "description": "External documents, policies, standards, and regulatory materials incorporated by reference",
+      "order": 5,
+      "subCategories": [
+        {
+          "id": "online_terms",
+          "name": "Online Terms",
+          "description": "Online terms of service, terms of use, and clickwrap agreements",
+          "expectedDocumentTypes": ["terms_of_service", "terms_of_use", "online_terms", "clickwrap_agreement", "website_terms", "platform_terms", "api_terms"],
+          "multipleInstancesAllowed": true
+        },
+        {
+          "id": "privacy_policy",
+          "name": "Privacy Policy",
+          "description": "Privacy policies, privacy notices, and data protection policies",
+          "expectedDocumentTypes": ["privacy_policy", "privacy_notice", "data_protection_policy", "cookie_policy", "privacy_shield_certification", "standard_contractual_clauses"],
+          "multipleInstancesAllowed": true
+        },
+        {
+          "id": "security_policy",
+          "name": "Security Policy",
+          "description": "Security policies, information security policies, and security documentation",
+          "expectedDocumentTypes": ["security_policy", "information_security_policy", "data_security_policy", "incident_response_plan", "business_continuity_plan", "disaster_recovery_plan", "security_whitepaper", "security_questionnaire_response"],
+          "multipleInstancesAllowed": true
+        },
+        {
+          "id": "aup",
+          "name": "AUP",
+          "description": "Acceptable Use Policies and fair use policies",
+          "expectedDocumentTypes": ["acceptable_use_policy", "fair_use_policy", "usage_policy", "conduct_policy", "abuse_policy"],
+          "multipleInstancesAllowed": true
+        },
+        {
+          "id": "data_processing_terms",
+          "name": "Data Processing Terms",
+          "description": "Data processing agreements, addenda, and related terms",
+          "expectedDocumentTypes": ["data_processing_addendum", "data_processing_agreement", "data_processing_schedule", "controller_processor_agreement", "subprocessor_list", "data_transfer_agreement", "standard_contractual_clauses", "binding_corporate_rules"],
+          "multipleInstancesAllowed": true
+        },
+        {
+          "id": "service_description",
+          "name": "Service Description",
+          "description": "Service descriptions, feature lists, and service catalogs",
+          "expectedDocumentTypes": ["service_description", "service_catalog", "feature_list", "product_sheet", "datasheet", "service_brochure", "functional_overview", "architecture_diagram"],
+          "multipleInstancesAllowed": true
+        },
+        {
+          "id": "incorporated_external_documents",
+          "name": "Incorporated External Documents",
+          "description": "External documents incorporated by reference in the agreement",
+          "expectedDocumentTypes": ["referenced_standard", "referenced_specification", "referenced_regulation", "referenced_policy_url", "referenced_document", "incorporated_exhibit", "incorporated_schedule"],
+          "multipleInstancesAllowed": true
+        },
+        {
+          "id": "external_standards_regulatory",
+          "name": "External Standards / Regulatory Materials",
+          "description": "External standards, regulations, and regulatory guidance documents",
+          "expectedDocumentTypes": ["iso_standard", "nist_framework", "regulatory_guidance", "industry_standard", "government_regulation", "statutory_requirement", "case_law", "regulatory_interpretation"],
+          "multipleInstancesAllowed": true
+        }
+      ]
+    },
+    {
+      "id": "unknown_unclassified",
+      "name": "Unknown / Unclassified",
+      "description": "Documents that cannot be classified or are not yet identified",
+      "order": 6,
+      "subCategories": [
+        {
+          "id": "unknown_document",
+          "name": "Unknown Document",
+          "description": "Documents whose type cannot be determined",
+          "expectedDocumentTypes": ["unclassified_document", "unknown_document_type", "pending_classification"],
+          "multipleInstancesAllowed": true
+        },
+        {
+          "id": "unknown_communication",
+          "name": "Unknown Communication",
+          "description": "Communications whose purpose and classification are unknown",
+          "expectedDocumentTypes": ["unclassified_email", "unclassified_letter", "unclassified_memo", "unclassified_notice", "pending_review_communication"],
+          "multipleInstancesAllowed": true
+        },
+        {
+          "id": "unknown_artifact",
+          "name": "Unknown Artifact",
+          "description": "Artifacts, files, or records that cannot be classified",
+          "expectedDocumentTypes": ["unclassified_file", "unclassified_artifact", "unclassified_record", "pending_review_artifact"],
+          "multipleInstancesAllowed": true
+        }
+      ]
+    }
+  ],
+  "statusSemantics": {
+    "expected": {
+      "label": "Expected",
+      "description": "The document type is expected to exist for this vendor/contract relationship based on the agreement terms, industry practice, or regulatory requirements. The model has sufficient basis to say it should exist.",
+      "color": "blue",
+      "icon": "clock"
+    },
+    "found": {
+      "label": "Found",
+      "description": "The document has been located and identified in the evidence set.",
+      "color": "green",
+      "icon": "check"
+    },
+    "missing": {
+      "label": "Missing",
+      "description": "The document type is expected (based on sufficient basis) but has not been found in the evidence set. This is distinct from 'unknown' - the model affirmatively expects it to exist.",
+      "color": "red",
+      "icon": "alert"
+    },
+    "unknown": {
+      "label": "Unknown",
+      "description": "The document type may or may not be expected. There is insufficient basis to say it should exist, and it has not been found. Do not equate 'not found' with 'missing'.",
+      "color": "gray",
+      "icon": "help"
+    },
+    "not_applicable": {
+      "label": "Not Applicable",
+      "description": "The document type is not applicable to this specific vendor/contract relationship. The model has determined it is not expected.",
+      "color": "slate",
+      "icon": "minus"
+    }
+  },
+  "multipleInstances": {
+    "description": "The ecosystem supports multiple instances of the same document type (e.g., 3 Order Forms, 5 Invoices, 2 Amendments). Each instance is tracked individually with its own status.",
+    "example": "3 Order Forms, 5 Invoices, 2 Amendments, 1 MSA, 2 SOWs, 4 Invoices"
+  }
+}

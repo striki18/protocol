@@ -1,0 +1,172 @@
+{
+  "version": "1.0.0",
+  "contractFamily": {
+    "id": "acme-saas",
+    "name": "Acme SaaS",
+    "description": "Contract family for Acme SaaS vendor relationship",
+    "members": [
+      {
+        "documentId": "doc-1",
+        "documentName": "MSA.pdf",
+        "documentType": "msa"
+      },
+      {
+        "documentId": "doc-2",
+        "documentName": "Order_Form_001.pdf",
+        "documentType": "order_form"
+      },
+      {
+        "documentId": "doc-3",
+        "documentName": "Order_Form_002.pdf",
+        "documentType": "order_form"
+      },
+      {
+        "documentId": "doc-4",
+        "documentName": "SOW_001.pdf",
+        "documentType": "sow"
+      },
+      {
+        "documentId": "doc-5",
+        "documentName": "DPA.pdf",
+        "documentType": "dpa"
+      },
+      {
+        "documentId": "doc-6",
+        "documentName": "Amendment_001.pdf",
+        "documentType": "amendment"
+      },
+      {
+        "documentId": "doc-7",
+        "documentName": "SLA.pdf",
+        "documentType": "sla"
+      },
+      {
+        "documentId": "doc-8",
+        "documentName": "Invoice_2026_07.pdf",
+        "documentType": "invoice"
+      },
+      {
+        "documentId": "doc-9",
+        "documentName": "Renewal_Notice.pdf",
+        "documentType": "renewal_notice"
+      },
+      {
+        "documentId": "doc-10",
+        "documentName": "Cancellation_Email.eml",
+        "documentType": "email"
+      }
+    ],
+    "relationships": [
+      {
+        "id": "rel-1",
+        "relationshipType": "governed_by",
+        "sourceDocumentId": "doc-2",
+        "targetDocumentId": "doc-1",
+        "confidence": 0.95,
+        "status": "inferred",
+        "evidence": "Mock relationship only - Order Form references MSA as governing agreement",
+        "effectiveFrom": "2025-01-01",
+        "createdAt": "2025-01-15T10:00:00Z"
+      },
+      {
+        "id": "rel-2",
+        "relationshipType": "governed_by",
+        "sourceDocumentId": "doc-3",
+        "targetDocumentId": "doc-1",
+        "confidence": 0.95,
+        "status": "inferred",
+        "evidence": "Mock relationship only - Order Form references MSA as governing agreement",
+        "effectiveFrom": "2026-01-01",
+        "createdAt": "2026-01-10T10:00:00Z"
+      },
+      {
+        "id": "rel-3",
+        "relationshipType": "supersedes",
+        "sourceDocumentId": "doc-3",
+        "targetDocumentId": "doc-2",
+        "confidence": 0.9,
+        "status": "inferred",
+        "evidence": "Mock relationship only - Order Form #2 states it supersedes Order Form #1",
+        "effectiveFrom": "2026-01-01",
+        "createdAt": "2026-01-10T10:00:00Z"
+      },
+      {
+        "id": "rel-4",
+        "relationshipType": "modifies",
+        "sourceDocumentId": "doc-6",
+        "targetDocumentId": "doc-1",
+        "confidence": 0.9,
+        "status": "inferred",
+        "evidence": "Mock relationship only - Amendment modifies MSA Section 8.2",
+        "effectiveFrom": "2025-06-01",
+        "createdAt": "2025-06-15T10:00:00Z"
+      },
+      {
+        "id": "rel-5",
+        "relationshipType": "supplements",
+        "sourceDocumentId": "doc-5",
+        "targetDocumentId": "doc-1",
+        "confidence": 0.95,
+        "status": "inferred",
+        "evidence": "Mock relationship only - DPA supplements MSA with data processing terms",
+        "effectiveFrom": "2025-01-01",
+        "createdAt": "2025-01-15T10:00:00Z"
+      },
+      {
+        "id": "rel-6",
+        "relationshipType": "governed_by",
+        "sourceDocumentId": "doc-4",
+        "targetDocumentId": "doc-1",
+        "confidence": 0.95,
+        "status": "inferred",
+        "evidence": "Mock relationship only - SOW references MSA as governing agreement",
+        "effectiveFrom": "2025-02-01",
+        "createdAt": "2025-02-10T10:00:00Z"
+      },
+      {
+        "id": "rel-7",
+        "relationshipType": "supplements",
+        "sourceDocumentId": "doc-7",
+        "targetDocumentId": "doc-1",
+        "confidence": 0.95,
+        "status": "inferred",
+        "evidence": "Mock relationship only - SLA supplements MSA with service level terms",
+        "effectiveFrom": "2025-01-01",
+        "createdAt": "2025-01-15T10:00:00Z"
+      },
+      {
+        "id": "rel-8",
+        "relationshipType": "invoices_under",
+        "sourceDocumentId": "doc-8",
+        "targetDocumentId": "doc-3",
+        "confidence": 0.9,
+        "status": "inferred",
+        "evidence": "Mock relationship only - Invoice references Order Form #2",
+        "effectiveFrom": "2026-07-01",
+        "createdAt": "2026-07-05T10:00:00Z"
+      },
+      {
+        "id": "rel-9",
+        "relationshipType": "provides_notice_of",
+        "sourceDocumentId": "doc-9",
+        "targetDocumentId": "doc-1",
+        "confidence": 0.85,
+        "status": "inferred",
+        "evidence": "Mock relationship only - Renewal Notice provides notice of MSA renewal",
+        "effectiveFrom": "2026-10-01",
+        "createdAt": "2026-10-01T10:00:00Z"
+      },
+      {
+        "id": "rel-10",
+        "relationshipType": "requests",
+        "sourceDocumentId": "doc-10",
+        "targetDocumentId": "doc-1",
+        "confidence": 0.8,
+        "status": "inferred",
+        "evidence": "Mock relationship only - Cancellation Email requests cancellation of MSA",
+        "effectiveFrom": "2026-11-01",
+        "createdAt": "2026-11-01T10:00:00Z"
+      }
+    ]
+  }
+}

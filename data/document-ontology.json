@@ -1,0 +1,131 @@
+{
+  "version": "1.0.0",
+  "categories": [
+    {
+      "id": "agreements",
+      "name": "Agreements",
+      "description": "Core contractual agreements governing the vendor/service relationship",
+      "documentTypes": [
+        { "id": "msa", "name": "MSA", "aliases": ["Master Services Agreement"], "description": "Master Services Agreement governing the overall relationship" },
+        { "id": "saas_agreement", "name": "SaaS Agreement", "aliases": [], "description": "Software-as-a-Service specific agreement" },
+        { "id": "subscription_agreement", "name": "Subscription Agreement", "aliases": [], "description": "Subscription-based service agreement" },
+        { "id": "services_agreement", "name": "Services Agreement", "aliases": [], "description": "General services agreement" },
+        { "id": "license_agreement", "name": "License Agreement", "aliases": [], "description": "Software or intellectual property license agreement" },
+        { "id": "terms_of_service", "name": "Terms of Service", "aliases": ["ToS", "Terms and Conditions"], "description": "Standard terms of service" },
+        { "id": "order_form", "name": "Order Form", "aliases": [], "description": "Order form referencing master agreement" },
+        { "id": "purchase_agreement", "name": "Purchase Agreement", "aliases": [], "description": "Agreement for purchase of goods/services" },
+        { "id": "master_services_agreement", "name": "Master Services Agreement", "aliases": ["MSA"], "description": "Full master services agreement" },
+        { "id": "sow", "name": "SOW", "aliases": ["Statement of Work"], "description": "Statement of Work defining scope and deliverables" },
+        { "id": "statement_of_work", "name": "Statement of Work", "aliases": ["SOW"], "description": "Detailed statement of work" },
+        { "id": "dpa", "name": "DPA", "aliases": ["Data Processing Agreement"], "description": "Data Processing Agreement for GDPR/privacy compliance" },
+        { "id": "data_processing_agreement", "name": "Data Processing Agreement", "aliases": ["DPA"], "description": "Full data processing agreement" }
+      ]
+    },
+    {
+      "id": "modifications",
+      "name": "Modifications",
+      "description": "Documents that modify, amend, or extend existing agreements",
+      "documentTypes": [
+        { "id": "amendment", "name": "Amendment", "aliases": [], "description": "Formal amendment to an existing agreement" },
+        { "id": "addendum", "name": "Addendum", "aliases": [], "description": "Addendum adding supplemental terms" },
+        { "id": "rider", "name": "Rider", "aliases": [], "description": "Rider attaching additional terms" },
+        { "id": "change_order", "name": "Change Order", "aliases": [], "description": "Change order modifying scope or pricing" },
+        { "id": "extension", "name": "Extension", "aliases": [], "description": "Extension of term or performance period" },
+        { "id": "renewal_agreement", "name": "Renewal Agreement", "aliases": [], "description": "Agreement renewing the contract" },
+        { "id": "modification_agreement", "name": "Modification Agreement", "aliases": [], "description": "General modification agreement" }
+      ]
+    },
+    {
+      "id": "commercial",
+      "name": "Commercial",
+      "description": "Commercial and financial documents",
+      "documentTypes": [
+        { "id": "quote", "name": "Quote", "aliases": ["Quotation"], "description": "Price quotation" },
+        { "id": "proposal", "name": "Proposal", "aliases": [], "description": "Commercial proposal" },
+        { "id": "pricing_schedule", "name": "Pricing Schedule", "aliases": [], "description": "Schedule of pricing and fees" },
+        { "id": "purchase_order", "name": "Purchase Order", "aliases": ["PO"], "description": "Customer purchase order" },
+        { "id": "invoice", "name": "Invoice", "aliases": [], "description": "Vendor invoice for payment" },
+        { "id": "credit_note", "name": "Credit Note", "aliases": [], "description": "Credit note or memo" },
+        { "id": "receipt", "name": "Receipt", "aliases": [], "description": "Payment receipt" },
+        { "id": "billing_statement", "name": "Billing Statement", "aliases": [], "description": "Periodic billing statement" }
+      ]
+    },
+    {
+      "id": "operational",
+      "name": "Operational",
+      "description": "Operational and service delivery documents",
+      "documentTypes": [
+        { "id": "sla", "name": "SLA", "aliases": ["Service Level Agreement"], "description": "Service Level Agreement defining performance standards" },
+        { "id": "service_description", "name": "Service Description", "aliases": [], "description": "Description of services provided" },
+        { "id": "support_agreement", "name": "Support Agreement", "aliases": [], "description": "Support and maintenance agreement" },
+        { "id": "security_addendum", "name": "Security Addendum", "aliases": [], "description": "Security-specific addendum" },
+        { "id": "security_schedule", "name": "Security Schedule", "aliases": [], "description": "Security requirements schedule" },
+        { "id": "implementation_document", "name": "Implementation Document", "aliases": [], "description": "Implementation plan or guide" },
+        { "id": "service_schedule", "name": "Service Schedule", "aliases": [], "description": "Schedule of services" }
+      ]
+    },
+    {
+      "id": "lifecycle",
+      "name": "Lifecycle",
+      "description": "Documents related to contract lifecycle events",
+      "documentTypes": [
+        { "id": "renewal_notice", "name": "Renewal Notice", "aliases": [], "description": "Notice of upcoming renewal" },
+        { "id": "non_renewal_notice", "name": "Non-Renewal Notice", "aliases": [], "description": "Notice of non-renewal" },
+        { "id": "termination_notice", "name": "Termination Notice", "aliases": [], "description": "Notice of contract termination" },
+        { "id": "cancellation_request", "name": "Cancellation Request", "aliases": [], "description": "Request to cancel the agreement" },
+        { "id": "cancellation_confirmation", "name": "Cancellation Confirmation", "aliases": [], "description": "Confirmation of cancellation" },
+        { "id": "price_increase_notice", "name": "Price Increase Notice", "aliases": [], "description": "Notice of price increase" },
+        { "id": "renewal_confirmation", "name": "Renewal Confirmation", "aliases": [], "description": "Confirmation of renewal" }
+      ]
+    },
+    {
+      "id": "communications",
+      "name": "Communications",
+      "description": "Communication records between parties",
+      "documentTypes": [
+        { "id": "email", "name": "Email", "aliases": [], "description": "Individual email communication" },
+        { "id": "email_thread", "name": "Email Thread", "aliases": [], "description": "Email conversation thread" },
+        { "id": "letter", "name": "Letter", "aliases": [], "description": "Formal letter communication" },
+        { "id": "vendor_portal_message", "name": "Vendor Portal Message", "aliases": [], "description": "Message from vendor portal" }
+      ]
+    },
+    {
+      "id": "evidence",
+      "name": "Evidence",
+      "description": "Evidentiary documents proving performance, payment, acceptance",
+      "documentTypes": [
+        { "id": "payment_evidence", "name": "Payment Evidence", "aliases": [], "description": "Evidence of payment made" },
+        { "id": "proof_of_payment", "name": "Proof of Payment", "aliases": [], "description": "Formal proof of payment" },
+        { "id": "usage_record", "name": "Usage Record", "aliases": [], "description": "Records of service usage" },
+        { "id": "acceptance_record", "name": "Acceptance Record", "aliases": [], "description": "Record of deliverable acceptance" },
+        { "id": "signature_record", "name": "Signature Record", "aliases": [], "description": "Record of signatures" }
+      ]
+    },
+    {
+      "id": "external_referenced",
+      "name": "External / Referenced",
+      "description": "External documents referenced by or incorporated into the agreement",
+      "documentTypes": [
+        { "id": "external_terms", "name": "External Terms", "aliases": [], "description": "External terms referenced by agreement" },
+        { "id": "privacy_policy", "name": "Privacy Policy", "aliases": [], "description": "Vendor privacy policy" },
+        { "id": "security_policy", "name": "Security Policy", "aliases": [], "description": "Vendor security policy" },
+        { "id": "acceptable_use_policy", "name": "Acceptable Use Policy", "aliases": ["AUP"], "description": "Acceptable use policy" },
+        { "id": "referenced_schedule", "name": "Referenced Schedule", "aliases": [], "description": "Schedule referenced in agreement" },
+        { "id": "referenced_exhibit", "name": "Referenced Exhibit", "aliases": [], "description": "Exhibit referenced in agreement" },
+        { "id": "referenced_annex", "name": "Referenced Annex", "aliases": [], "description": "Annex referenced in agreement" },
+        { "id": "vendor_portal_document", "name": "Vendor Portal Document", "aliases": [], "description": "Document from vendor portal" },
+        { "id": "external_web_terms", "name": "External Web Terms", "aliases": [], "description": "Terms hosted on external website" }
+      ]
+    },
+    {
+      "id": "other",
+      "name": "Other",
+      "description": "Unclassified or unknown document types",
+      "documentTypes": [
+        { "id": "unknown", "name": "Unknown", "aliases": [], "description": "Document type could not be determined" },
+        { "id": "unclassified", "name": "Unclassified", "aliases": [], "description": "Document does not fit known categories" },
+        { "id": "other", "name": "Other", "aliases": [], "description": "Other document type" }
+      ]
+    }
+  ]
+}
