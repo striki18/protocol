@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { EcosystemCategory, EcosystemSubCategory } from '../types';
 import ecosystemData from '../../data/ecosystem-ontology.json';
 import mockContractFamily from '../../data/mock-contract-family.json';
+import { classifyDocument, getClassificationDisplay } from '../utils/documentClassification';
 
 interface UploadedFile {
   id: string;
@@ -545,6 +546,12 @@ function DumpTreeNode({
   const isExpanded = expanded.has(node.id);
   const indent = level * 24;
 
+  // Classify the document if it's a file
+  const classification = node.type === 'file' 
+    ? classifyDocument({ documentType: node.documentType, fileName: node.fileName || node.name })
+    : null;
+  const classificationDisplay = classification ? getClassificationDisplay(classification) : null;
+
   const getIcon = () => {
     switch (node.type) {
       case 'dump': return <DumpIcon />;
@@ -621,6 +628,15 @@ function DumpTreeNode({
                   {node.fileType && <span className="font-mono">{node.fileType}</span>}
                   {node.uploadedAt && <span>{new Date(node.uploadedAt).toLocaleDateString()}</span>}
                   {node.documentType && <span className="veto-badge veto-badge-neutral veto-badge-xs font-mono">{node.documentType}</span>}
+                </span>
+              )}
+              {classificationDisplay && (
+                <span className="veto-tree-meta text-xs text-veto-text-muted flex flex-wrap gap-3">
+                  <span className={`veto-badge veto-badge-xs ${
+                    classification?.isClassified ? 'veto-badge-primary' : 'veto-badge-neutral'
+                  }`}>
+                    {classificationDisplay}
+                  </span>
                 </span>
               )}
               {node.type !== 'file' && node.description && (

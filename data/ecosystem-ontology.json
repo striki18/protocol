@@ -13,14 +13,14 @@
           "id": "governing_agreements",
           "name": "Governing Agreements",
           "description": "Master agreements, framework agreements, and primary contractual instruments",
-          "expectedDocumentTypes": ["master_services_agreement", "framework_agreement", "master_purchase_agreement", "master_subscription_agreement", "general_terms_agreement"],
+          "expectedDocumentTypes": ["msa", "framework_agreement", "master_purchase_agreement", "master_subscription_agreement", "general_terms_agreement"],
           "multipleInstancesAllowed": false
         },
         {
           "id": "transaction_commercial_agreements",
           "name": "Transaction / Commercial Agreements",
           "description": "Documents that create specific commercial transactions under the governing agreement",
-          "expectedDocumentTypes": ["order_form", "statement_of_work", "purchase_order", "service_order", "quote", "proposal", "change_order"],
+          "expectedDocumentTypes": ["order_form", "sow", "purchase_order", "service_order", "quote", "proposal", "change_order"],
           "multipleInstancesAllowed": true
         },
         {
@@ -220,7 +220,7 @@
           "id": "data_processing_terms",
           "name": "Data Processing Terms",
           "description": "Data processing agreements, addenda, and related terms",
-          "expectedDocumentTypes": ["data_processing_addendum", "data_processing_agreement", "data_processing_schedule", "controller_processor_agreement", "subprocessor_list", "data_transfer_agreement", "standard_contractual_clauses", "binding_corporate_rules"],
+          "expectedDocumentTypes": ["dpa", "data_processing_schedule", "controller_processor_agreement", "subprocessor_list", "data_transfer_agreement", "standard_contractual_clauses", "binding_corporate_rules"],
           "multipleInstancesAllowed": true
         },
         {

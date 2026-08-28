@@ -6,7 +6,7 @@
       "label": "Belongs To",
       "description": "The source document is a component or child of the target document",
       "sourceTypes": ["order_form", "sow", "dpa", "amendment", "sla", "pricing_schedule", "exhibit", "schedule", "annex"],
-      "targetTypes": ["msa", "saas_agreement", "services_agreement", "master_services_agreement", "agreement"],
+      "targetTypes": ["msa", "saas_agreement", "services_agreement", "agreement"],
       "directional": true,
       "material": true,
       "category": "structural"
@@ -16,7 +16,7 @@
       "label": "Part Of",
       "description": "The source document forms part of the target document or contractual framework",
       "sourceTypes": ["sow", "dpa", "sla", "exhibit", "schedule", "annex", "security_addendum", "security_schedule"],
-      "targetTypes": ["msa", "saas_agreement", "services_agreement", "master_services_agreement", "order_form"],
+      "targetTypes": ["msa", "saas_agreement", "services_agreement", "order_form"],
       "directional": true,
       "material": true,
       "category": "structural"
@@ -35,7 +35,7 @@
       "id": "incorporates",
       "label": "Incorporates",
       "description": "The source document expressly makes the target document part of the contractual framework",
-      "sourceTypes": ["msa", "saas_agreement", "services_agreement", "master_services_agreement", "order_form"],
+      "sourceTypes": ["msa", "saas_agreement", "services_agreement", "order_form"],
       "targetTypes": ["sow", "dpa", "sla", "pricing_schedule", "security_addendum", "exhibit", "schedule", "annex", "external_terms", "privacy_policy", "security_policy", "acceptable_use_policy"],
       "directional": true,
       "material": true,

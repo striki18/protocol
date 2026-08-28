@@ -6,7 +6,7 @@
       "name": "Agreements",
       "description": "Core contractual agreements governing the vendor/service relationship",
       "documentTypes": [
-        { "id": "msa", "name": "MSA", "aliases": ["Master Services Agreement"], "description": "Master Services Agreement governing the overall relationship" },
+        { "id": "msa", "name": "MSA", "aliases": ["Master Services Agreement", "Master Service Agreement"], "description": "Master Services Agreement governing the overall relationship" },
         { "id": "saas_agreement", "name": "SaaS Agreement", "aliases": [], "description": "Software-as-a-Service specific agreement" },
         { "id": "subscription_agreement", "name": "Subscription Agreement", "aliases": [], "description": "Subscription-based service agreement" },
         { "id": "services_agreement", "name": "Services Agreement", "aliases": [], "description": "General services agreement" },
@@ -14,11 +14,8 @@
         { "id": "terms_of_service", "name": "Terms of Service", "aliases": ["ToS", "Terms and Conditions"], "description": "Standard terms of service" },
         { "id": "order_form", "name": "Order Form", "aliases": [], "description": "Order form referencing master agreement" },
         { "id": "purchase_agreement", "name": "Purchase Agreement", "aliases": [], "description": "Agreement for purchase of goods/services" },
-        { "id": "master_services_agreement", "name": "Master Services Agreement", "aliases": ["MSA"], "description": "Full master services agreement" },
-        { "id": "sow", "name": "SOW", "aliases": ["Statement of Work"], "description": "Statement of Work defining scope and deliverables" },
-        { "id": "statement_of_work", "name": "Statement of Work", "aliases": ["SOW"], "description": "Detailed statement of work" },
-        { "id": "dpa", "name": "DPA", "aliases": ["Data Processing Agreement"], "description": "Data Processing Agreement for GDPR/privacy compliance" },
-        { "id": "data_processing_agreement", "name": "Data Processing Agreement", "aliases": ["DPA"], "description": "Full data processing agreement" }
+        { "id": "sow", "name": "SOW", "aliases": ["Statement of Work", "Statement of Work (SOW)"], "description": "Statement of Work defining scope and deliverables" },
+        { "id": "dpa", "name": "DPA", "aliases": ["Data Processing Agreement", "Data Processing Addendum"], "description": "Data Processing Agreement for GDPR/privacy compliance" }
       ]
     },
     {
