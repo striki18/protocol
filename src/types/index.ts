@@ -52,7 +52,7 @@ export interface DocumentRecord {
   toolId?: string;
   documentCategory?: string;
   documentSubcategory?: string;
-  
+
   // Document parsing fields (added for Docling integration)
   isParsed?: boolean;
   parseStatus?: 'pending' | 'processing' | 'success' | 'partial' | 'error';
@@ -202,3 +202,91 @@ export interface EcosystemInventory {
 }
 
 export type Page = 'upload' | 'ontology' | 'relationships' | 'questions';
+
+// Re-export answer schemas
+export type {
+  AnswerState,
+  Evidence,
+  MonetaryValue,
+  DurationValue,
+  DateValue,
+  Party,
+  Condition,
+  Exception,
+  Consequence,
+  Trigger,
+  BaseAnswer,
+  InventoryAnswer,
+  InventoryItem,
+  StatusAnswer,
+  StatusItem,
+  DateAnswer,
+  BooleanAnswer,
+  PeriodAnswer,
+  ConsequenceAnswer,
+  LegalAnswer,
+  PriorityQuestionAnswer,
+  // New contractual answer types
+  TerminationRightsAnswer,
+  TerminationNoticePeriodAnswer,
+  TerminationProcedureAnswer,
+  TerminationConsequencesAnswer,
+  RenewalTermsAnswer,
+  NoticeRequirementsAnswer,
+  LiabilityAnswer,
+  IndemnificationAnswer,
+  InsuranceAnswer,
+  SubcontractingAssignmentAnswer,
+  ForceMajeureAnswer,
+  WarrantiesAnswer,
+  DataReturnAnswer,
+  ExclusivityAnswer,
+  FeeAnswer,
+  DerivedFinancialAnswer,
+  // Supporting types
+  PostTerminationObligation,
+  SurvivalProvision,
+  FinancialConsequence,
+  NonFinancialConsequence,
+  NoticeDetails,
+  LiabilityCap,
+  CarveOut,
+  LiabilityExclusion,
+  IndemnityObligation,
+  DefenseControl,
+  SettlementRights,
+  IndemnificationProcedure,
+  InsurancePolicy,
+  AssignmentException,
+  FlowDownRequirement,
+  ForceMajeureEvent,
+  SuspensionRight,
+  TerminationRight,
+  Warranty,
+  Disclaimer,
+  FeeItem,
+  MinimumCommitment,
+  PriceIncreaseTerms,
+  PriceChange,
+  TaxTreatment,
+  LateFeeTerms,
+} from './answerSchemas';
+
+export {
+  QUESTION_SCHEMA_MAP,
+  SCHEMA_PATTERNS,
+  getAnswerSchemaType,
+  supportsMultipleValues,
+  getAllPriorityQuestionIds,
+  verifyQuestionMapping,
+} from './answerSchemas';
+
+// Re-export validation utilities
+export type { ValidationResult } from '../utils/answerValidation';
+export {
+  validateAnswer,
+  validateAnswers,
+  isAnswerVerified,
+  getMappedQuestionIds,
+  getUnmappedQuestionIds,
+} from '../utils/answerValidation';

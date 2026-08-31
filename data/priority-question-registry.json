@@ -1,1235 +1,2533 @@
 {
-  "version": "1.0.0",
-  "description": "Priority / Smart Questions - High-value questions the user most urgently wants to know after uploading a contract/vendor document dump",
-  "lastUpdated": "2026-08-28",
+  "version": "2.0.0",
+  "description": "VETO Priority Questionnaire - Atomic contractual determinations for high-value owner/user view",
+  "lastUpdated": "2026-01-15",
   "questions": [
     {
-      "id": "pq-contract-001",
-      "question": "What agreements/contracts do we currently have with this vendor?",
-      "category": "contractStatus",
+      "id": "P001",
+      "question": "Who are the legal parties to the agreement?",
+      "category": "A. CONTRACT IDENTITY",
       "priority": 1,
-      "description": "Identifies all contractual agreements in the vendor relationship",
-      "relatedMasterQuestionIds": [
-        "mq-contractual-001",
-        "mq-contractual-002",
-        "mq-contractual-003"
-      ],
-      "requiredEvidence": [
-        "MSA",
-        "Order Forms",
-        "SOWs",
-        "Amendments"
-      ],
-      "possibleEvidenceSources": [
-        "uploaded-documents",
-        "contract-management-system",
-        "vendor-portal"
-      ],
-      "determinationType": "inventory"
+      "description": "Identify all legal parties that are bound by the agreement.",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["party names", "entity types", "jurisdictions", "addresses", "signatories"],
+      "possibleEvidenceSources": ["signature block", "preamble", "recitals", "party definitions"],
+      "determinationType": "PartyAnswer",
+      "consequenceCategories": [],
+      "ambiguityHandling": "If multiple parties are identified with unclear roles, return all with their stated roles.",
+      "userAction": "Verify party identities match business understanding."
     },
     {
-      "id": "pq-contract-002",
-      "question": "Which agreement appears to be currently active?",
-      "category": "contractStatus",
-      "priority": 1,
-      "description": "Determines the governing agreement for the current relationship",
-      "relatedMasterQuestionIds": [
-        "mq-contractual-004",
-        "mq-contractual-005"
-      ],
-      "requiredEvidence": [
-        "MSA effective dates",
-        "Order Form dates",
-        "Amendment dates",
-        "Termination notices"
-      ],
-      "possibleEvidenceSources": [
-        "uploaded-documents"
-      ],
-      "determinationType": "status"
+      "id": "P002",
+      "question": "Are any affiliates or other entities expressly bound by the agreement?",
+      "category": "A. CONTRACT IDENTITY",
+      "priority": 2,
+      "description": "Identify any affiliates, subsidiaries, or related entities expressly made parties or bound by the agreement.",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["affiliate references", "binding language", "entity names"],
+      "possibleEvidenceSources": ["party definitions", "affiliate clause", "scope of agreement"],
+      "determinationType": "PartyAnswer",
+      "consequenceCategories": [],
+      "ambiguityHandling": "If affiliate binding is referenced but entities not named, return AMBIGUOUS with evidence of the reference.",
+      "userAction": "Confirm whether unnamed affiliates should be included."
     },
     {
-      "id": "pq-contract-003",
-      "question": "When does the current agreement/term end?",
-      "category": "contractStatus",
-      "priority": 1,
-      "description": "Identifies the expiration date of the active agreement",
-      "relatedMasterQuestionIds": [
-        "mq-contractual-006",
-        "mq-contractual-007"
-      ],
-      "requiredEvidence": [
-        "Term clause",
-        "Renewal clause",
-        "Order Form term dates"
-      ],
-      "possibleEvidenceSources": [
-        "uploaded-documents"
-      ],
-      "determinationType": "date"
+      "id": "P003",
+      "question": "Are there any guarantors or other third-party obligors?",
+      "category": "A. CONTRACT IDENTITY",
+      "priority": 3,
+      "description": "Identify any guarantors, sureties, or third parties with direct obligations under the agreement.",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["guarantor names", "guarantee language", "obligation scope"],
+      "possibleEvidenceSources": ["guaranty clause", "exhibits", "schedules", "separate guaranty agreement"],
+      "determinationType": "PartyAnswer",
+      "consequenceCategories": ["financial-risk", "enforcement"],
+      "ambiguityHandling": "If guarantor is referenced but not identified, return AMBIGUOUS.",
+      "userAction": "Obtain guarantor details if material."
     },
     {
-      "id": "pq-contract-004",
+      "id": "P004",
+      "question": "What type of agreement is it?",
+      "category": "A. CONTRACT IDENTITY",
+      "priority": 4,
+      "description": "Classify the agreement type (e.g., MSA, SaaS, license, services, SOW, DPA, amendment).",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["document title", "recitals", "scope language"],
+      "possibleEvidenceSources": ["title", "first page", "recitals", "document classification"],
+      "determinationType": "StatusAnswer",
+      "consequenceCategories": [],
+      "ambiguityHandling": "If multiple types could apply, return AMBIGUOUS with all applicable classifications.",
+      "userAction": "Confirm classification drives correct question set."
+    },
+    {
+      "id": "P005",
+      "question": "What agreement date is stated?",
+      "category": "A. CONTRACT IDENTITY",
+      "priority": 5,
+      "description": "Extract the date stated on the agreement (execution date, dated as of).",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["stated date", "date format"],
+      "possibleEvidenceSources": ["first page", "signature block", "preamble"],
+      "determinationType": "DateAnswer",
+      "consequenceCategories": [],
+      "ambiguityHandling": "If multiple dates appear, return AMBIGUOUS with all found dates.",
+      "userAction": "Distinguish agreement date from effective date."
+    },
+    {
+      "id": "P006",
+      "question": "What is the effective/start date?",
+      "category": "A. CONTRACT IDENTITY",
+      "priority": 6,
+      "description": "Determine when the agreement becomes legally effective.",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["effective date language", "commencement provisions"],
+      "possibleEvidenceSources": ["effective date clause", "term clause", "recitals", "order forms"],
+      "determinationType": "DateAnswer",
+      "consequenceCategories": ["term-calculation", "billing-start"],
+      "ambiguityHandling": "If effective date differs from agreement date, return both with evidence.",
+      "userAction": "Verify effective date for term and billing calculations."
+    },
+    {
+      "id": "P007",
       "question": "What is the current contractual status?",
-      "category": "contractStatus",
-      "priority": 1,
-      "description": "Summarizes the overall contractual standing",
-      "relatedMasterQuestionIds": [
-        "mq-contractual-008",
-        "mq-lifecycle-001"
-      ],
-      "requiredEvidence": [
-        "All contractual documents",
-        "Lifecycle communications"
-      ],
-      "possibleEvidenceSources": [
-        "uploaded-documents"
-      ],
-      "determinationType": "status"
+      "category": "A. CONTRACT IDENTITY",
+      "priority": 7,
+      "description": "Determine current status: active, expired, terminated, suspended, in-negotiation.",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["current date vs term", "termination notices", "amendments", "correspondence"],
+      "possibleEvidenceSources": ["term provisions", "termination notices", "amendment history", "party communications"],
+      "determinationType": "StatusAnswer",
+      "consequenceCategories": ["compliance", "renewal-tracking"],
+      "ambiguityHandling": "If status cannot be determined from available documents, return NOT_FOUND.",
+      "userAction": "Confirm with contract owner if status unclear."
     },
     {
-      "id": "pq-renewal-001",
-      "question": "Does the agreement automatically renew?",
-      "category": "renewal",
-      "priority": 1,
-      "description": "Determines if auto-renewal provisions exist",
-      "relatedMasterQuestionIds": [
-        "mq-lifecycle-002",
-        "mq-lifecycle-003"
-      ],
-      "requiredEvidence": [
-        "Renewal clause",
-        "Term clause"
-      ],
-      "possibleEvidenceSources": [
-        "uploaded-documents"
-      ],
-      "determinationType": "boolean"
+      "id": "P008",
+      "question": "Is the agreement currently in effect?",
+      "category": "A. CONTRACT IDENTITY",
+      "priority": 8,
+      "description": "Boolean determination: is the agreement currently legally binding and operative?",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["current date", "effective date", "expiration date", "termination status"],
+      "possibleEvidenceSources": ["term clause", "termination provisions", "current date"],
+      "determinationType": "BooleanAnswer",
+      "consequenceCategories": ["compliance", "obligations", "renewal"],
+      "ambiguityHandling": "If term dates exist but termination status unknown, return AMBIGUOUS.",
+      "userAction": "Verify with contract owner if evidence is insufficient."
     },
     {
-      "id": "pq-renewal-002",
-      "question": "When is the next renewal?",
-      "category": "renewal",
-      "priority": 1,
-      "description": "Identifies the next renewal date",
-      "relatedMasterQuestionIds": [
-        "mq-lifecycle-004",
-        "mq-lifecycle-005"
-      ],
-      "requiredEvidence": [
-        "Term dates",
-        "Renewal notice periods"
-      ],
-      "possibleEvidenceSources": [
-        "uploaded-documents"
-      ],
-      "determinationType": "date"
+      "id": "P009",
+      "question": "What products or services are covered by the agreement?",
+      "category": "B. SCOPE AND DELIVERABLES",
+      "priority": 9,
+      "description": "Identify all products, services, or solutions covered by the agreement.",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["product/service descriptions", "scope definitions", "exhibit references"],
+      "possibleEvidenceSources": ["scope clause", "exhibits", "schedules", "order forms", "SOWs"],
+      "determinationType": "InventoryAnswer",
+      "consequenceCategories": ["delivery", "billing", "performance"],
+      "ambiguityHandling": "If scope references external documents not provided, return items from available documents and note missing references.",
+      "userAction": "Collect referenced exhibits/SOWs for complete scope."
     },
     {
-      "id": "pq-renewal-003",
-      "question": "What notice deadline applies to prevent renewal?",
-      "category": "renewal",
-      "priority": 1,
-      "description": "Identifies the notice period required to opt out of auto-renewal",
-      "relatedMasterQuestionIds": [
-        "mq-lifecycle-006",
-        "mq-lifecycle-007"
-      ],
-      "requiredEvidence": [
-        "Renewal notice clause",
-        "Termination for convenience clause"
-      ],
-      "possibleEvidenceSources": [
-        "uploaded-documents"
-      ],
-      "determinationType": "period"
+      "id": "P010",
+      "question": "What deliverables are required?",
+      "category": "B. SCOPE AND DELIVERABLES",
+      "priority": 10,
+      "description": "Identify specific deliverables, milestones, or work products required under the agreement.",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["deliverable descriptions", "due dates", "acceptance criteria references"],
+      "possibleEvidenceSources": ["deliverables schedule", "SOW", "exhibits", "milestone definitions"],
+      "determinationType": "InventoryAnswer",
+      "consequenceCategories": ["acceptance", "payment-trigger", "performance"],
+      "ambiguityHandling": "If deliverables are referenced but not detailed, return AMBIGUOUS with available descriptions.",
+      "userAction": "Obtain detailed deliverable specifications if missing."
     },
     {
-      "id": "pq-renewal-004",
-      "question": "What happens if the renewal deadline is missed?",
-      "category": "renewal",
-      "priority": 2,
-      "description": "Describes consequences of missing the opt-out deadline",
-      "relatedMasterQuestionIds": [
-        "mq-lifecycle-008",
-        "mq-consequences-001"
-      ],
-      "requiredEvidence": [
-        "Renewal clause",
-        "Auto-renewal terms"
-      ],
-      "possibleEvidenceSources": [
-        "uploaded-documents"
-      ],
-      "determinationType": "consequence"
+      "id": "P011",
+      "question": "What is expressly excluded from scope?",
+      "category": "B. SCOPE AND DELIVERABLES",
+      "priority": 11,
+      "description": "Identify products, services, activities, or responsibilities expressly excluded from the agreement.",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["exclusion language", "carve-out descriptions"],
+      "possibleEvidenceSources": ["scope clause", "exclusions section", "SOW exclusions", "limitations of liability"],
+      "determinationType": "InventoryAnswer",
+      "consequenceCategories": ["risk", "additional-cost"],
+      "ambiguityHandling": "If exclusions are referenced generally without specifics, return AMBIGUOUS.",
+      "userAction": "Clarify exclusions with counterparty if material."
     },
     {
-      "id": "pq-termination-001",
-      "question": "Can we terminate/cancel now?",
-      "category": "termination",
-      "priority": 1,
-      "description": "Determines immediate termination rights",
-      "relatedMasterQuestionIds": [
-        "mq-lifecycle-009",
-        "mq-lifecycle-010"
-      ],
-      "requiredEvidence": [
-        "Termination clause",
-        "Term clause",
-        "Order Form terms"
-      ],
-      "possibleEvidenceSources": [
-        "uploaded-documents"
-      ],
-      "determinationType": "boolean"
+      "id": "P012",
+      "question": "What performance standards apply?",
+      "category": "B. SCOPE AND DELIVERABLES",
+      "priority": 12,
+      "description": "Identify performance standards, service levels, quality requirements, or specifications.",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["SLA metrics", "quality standards", "specifications", "KPIs"],
+      "possibleEvidenceSources": ["SLA exhibit", "performance standards clause", "specifications", "acceptance criteria"],
+      "determinationType": "InventoryAnswer",
+      "consequenceCategories": ["performance", "remedies", "credits"],
+      "ambiguityHandling": "If standards reference external documents not provided, return available standards and note gaps.",
+      "userAction": "Obtain referenced performance specifications."
     },
     {
-      "id": "pq-termination-002",
-      "question": "Can we terminate for convenience?",
-      "category": "termination",
-      "priority": 1,
-      "description": "Identifies if termination without cause is permitted",
-      "relatedMasterQuestionIds": [
-        "mq-lifecycle-011",
-        "mq-lifecycle-012"
-      ],
-      "requiredEvidence": [
-        "Termination for convenience clause"
-      ],
-      "possibleEvidenceSources": [
-        "uploaded-documents"
-      ],
-      "determinationType": "boolean"
+      "id": "P013",
+      "question": "What acceptance criteria apply?",
+      "category": "B. SCOPE AND DELIVERABLES",
+      "priority": 13,
+      "description": "Identify criteria for accepting deliverables or services.",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["acceptance criteria", "testing procedures", "deemed acceptance provisions"],
+      "possibleEvidenceSources": ["acceptance clause", "SOW", "testing procedures", "deemed acceptance terms"],
+      "determinationType": "DescriptionAnswer",
+      "consequenceCategories": ["payment-trigger", "warranty-start", "dispute"],
+      "ambiguityHandling": "If acceptance is referenced but criteria not defined, return AMBIGUOUS.",
+      "userAction": "Define acceptance criteria if not specified."
     },
     {
-      "id": "pq-termination-003",
-      "question": "How much notice is required?",
-      "category": "termination",
-      "priority": 1,
-      "description": "Identifies the notice period for termination",
-      "relatedMasterQuestionIds": [
-        "mq-lifecycle-013",
-        "mq-lifecycle-014"
-      ],
-      "requiredEvidence": [
-        "Termination notice clause"
-      ],
-      "possibleEvidenceSources": [
-        "uploaded-documents"
-      ],
-      "determinationType": "period"
+      "id": "P014",
+      "question": "How can the scope be changed?",
+      "category": "B. SCOPE AND DELIVERABLES",
+      "priority": 14,
+      "description": "Identify the process for modifying scope (change orders, amendments, mutual agreement, unilateral right).",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["change control process", "amendment requirements", "unilateral change rights"],
+      "possibleEvidenceSources": ["change control clause", "amendment clause", "SOW change provisions", "order form modification terms"],
+      "determinationType": "DescriptionAnswer",
+      "consequenceCategories": ["cost", "timeline", "governance"],
+      "ambiguityHandling": "If multiple change mechanisms exist, return all with their conditions.",
+      "userAction": "Document change control process for compliance."
     },
     {
-      "id": "pq-termination-004",
-      "question": "What method/recipient must be used for termination notice?",
-      "category": "termination",
-      "priority": 2,
-      "description": "Identifies the required delivery method and recipient for valid notice",
-      "relatedMasterQuestionIds": [
-        "mq-lifecycle-015",
-        "mq-lifecycle-016"
-      ],
-      "requiredEvidence": [
-        "Notices clause",
-        "Termination clause"
-      ],
-      "possibleEvidenceSources": [
-        "uploaded-documents"
-      ],
-      "determinationType": "procedure"
+      "id": "P015",
+      "question": "What is the contractual term?",
+      "category": "C. TERM",
+      "priority": 15,
+      "description": "Determine the initial term duration (e.g., 12 months, 3 years, perpetual).",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["term duration", "start reference", "end reference"],
+      "possibleEvidenceSources": ["term clause", "effective date + duration", "order form term"],
+      "determinationType": "PeriodAnswer",
+      "consequenceCategories": ["expiration", "renewal", "commitment"],
+      "ambiguityHandling": "If term varies by service/order, return AMBIGUOUS with all stated terms.",
+      "userAction": "Confirm term for each service if multiple terms exist."
     },
     {
-      "id": "pq-termination-005",
-      "question": "What happens if the notice deadline is missed?",
-      "category": "termination",
-      "priority": 2,
-      "description": "Describes consequences of missing termination notice deadline",
-      "relatedMasterQuestionIds": [
-        "mq-consequences-002",
-        "mq-consequences-003"
-      ],
-      "requiredEvidence": [
-        "Termination clause",
-        "Renewal clause"
-      ],
-      "possibleEvidenceSources": [
-        "uploaded-documents"
-      ],
-      "determinationType": "consequence"
+      "id": "P016",
+      "question": "What is the contractual end/expiration date?",
+      "category": "C. TERM",
+      "priority": 16,
+      "description": "Calculate or extract the specific expiration date of the initial term.",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["effective date", "term duration", "explicit expiration date"],
+      "possibleEvidenceSources": ["term clause", "effective date + duration", "explicit end date"],
+      "determinationType": "DateAnswer",
+      "consequenceCategories": ["renewal-deadline", "termination", "budgeting"],
+      "ambiguityHandling": "If effective date or term is ambiguous, return AMBIGUOUS with calculated range.",
+      "userAction": "Verify expiration date for renewal tracking."
     },
     {
-      "id": "pq-termination-006",
-      "question": "What financial consequences result from termination/cancellation?",
-      "category": "termination",
-      "priority": 1,
-      "description": "Identifies early termination fees, refunds, or other financial impacts",
-      "relatedMasterQuestionIds": [
-        "mq-commercial-001",
-        "mq-commercial-002",
-        "mq-consequences-004"
-      ],
-      "requiredEvidence": [
-        "Termination clause",
-        "Payment terms",
-        "Early termination fee clause"
-      ],
-      "possibleEvidenceSources": [
-        "uploaded-documents"
-      ],
-      "determinationType": "financial"
+      "id": "P017",
+      "question": "Are different terms stated for different services, orders, or documents?",
+      "category": "C. TERM",
+      "priority": 17,
+      "description": "Determine if the agreement establishes different term durations for different components.",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["multiple term provisions", "per-service terms", "per-order terms"],
+      "possibleEvidenceSources": ["term clause", "order forms", "SOWs", "exhibits", "amendments"],
+      "determinationType": "ComparisonAnswer",
+      "consequenceCategories": ["renewal-tracking", "termination", "co-terming"],
+      "ambiguityHandling": "If term differences are implied but not explicit, return AMBIGUOUS.",
+      "userAction": "Map all term variations for renewal management."
     },
     {
-      "id": "pq-money-001",
-      "question": "What are we paying?",
-      "category": "money",
-      "priority": 1,
-      "description": "Identifies current payment obligations",
-      "relatedMasterQuestionIds": [
-        "mq-commercial-003",
-        "mq-commercial-004",
-        "mq-commercial-005"
-      ],
-      "requiredEvidence": [
-        "Pricing schedule",
-        "Order Forms",
-        "Invoices"
-      ],
-      "possibleEvidenceSources": [
-        "uploaded-documents",
-        "billing-system"
-      ],
-      "determinationType": "financial"
+      "id": "P018",
+      "question": "Does the agreement renew automatically?",
+      "category": "D. RENEWAL",
+      "priority": 18,
+      "description": "Boolean: does the agreement contain an automatic renewal provision?",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["auto-renewal language", "renewal mechanism description"],
+      "possibleEvidenceSources": ["renewal clause", "term clause", "auto-renewal provision"],
+      "determinationType": "BooleanAnswer",
+      "consequenceCategories": ["renewal-tracking", "budgeting", "termination-planning"],
+      "ambiguityHandling": "If renewal mechanism is unclear, return AMBIGUOUS.",
+      "userAction": "Flag for renewal calendar if auto-renewal exists."
     },
     {
-      "id": "pq-money-002",
-      "question": "What is the contractual commitment?",
-      "category": "money",
-      "priority": 1,
-      "description": "Identifies the total committed spend over the term",
-      "relatedMasterQuestionIds": [
-        "mq-commercial-006",
-        "mq-commercial-007"
-      ],
-      "requiredEvidence": [
-        "Order Forms",
-        "Pricing schedules",
-        "MSA pricing terms"
-      ],
-      "possibleEvidenceSources": [
-        "uploaded-documents"
-      ],
-      "determinationType": "financial"
+      "id": "P019",
+      "question": "What is the renewal term?",
+      "category": "D. RENEWAL",
+      "priority": 19,
+      "description": "Determine the duration of each renewal period.",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["renewal term duration", "renewal term reference"],
+      "possibleEvidenceSources": ["renewal clause", "term clause", "auto-renewal provision"],
+      "determinationType": "PeriodAnswer",
+      "consequenceCategories": ["commitment", "budgeting"],
+      "ambiguityHandling": "If renewal term differs from initial term or varies, return all stated terms.",
+      "userAction": "Verify renewal term for each renewal cycle."
     },
     {
-      "id": "pq-money-003",
+      "id": "P020",
+      "question": "What notice period applies to prevent renewal?",
+      "category": "D. RENEWAL",
+      "priority": 20,
+      "description": "Determine the notice period required to opt out of automatic renewal.",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["notice period", "notice timing reference", "notice recipient"],
+      "possibleEvidenceSources": ["renewal clause", "notice provisions", "termination for convenience"],
+      "determinationType": "PeriodAnswer",
+      "consequenceCategories": ["renewal-deadline", "action-required"],
+      "ambiguityHandling": "If notice period differs by party, return both with party attribution.",
+      "userAction": "Calculate and calendar the non-renewal deadline."
+    },
+    {
+      "id": "P021",
+      "question": "What is the deadline for preventing renewal?",
+      "category": "D. RENEWAL",
+      "priority": 21,
+      "description": "Calculate the specific date by which non-renewal notice must be given.",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["expiration date", "notice period", "notice timing rules"],
+      "possibleEvidenceSources": ["renewal clause", "term expiration", "notice provisions"],
+      "determinationType": "DateAnswer",
+      "consequenceCategories": ["action-deadline", "calendar"],
+      "ambiguityHandling": "If expiration date or notice period is ambiguous, return AMBIGUOUS with range.",
+      "userAction": "Set calendar reminder for non-renewal deadline."
+    },
+    {
+      "id": "P022",
+      "question": "Who may prevent renewal?",
+      "category": "D. RENEWAL",
+      "priority": 22,
+      "description": "Identify which party or parties have the right to prevent automatic renewal.",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["party with non-renewal right", "mutual vs unilateral"],
+      "possibleEvidenceSources": ["renewal clause", "termination for convenience", "notice provisions"],
+      "determinationType": "PartyAnswer",
+      "consequenceCategories": ["control", "negotiation-leverage"],
+      "ambiguityHandling": "If right is mutual but notice requirements differ, return both parties with their respective requirements.",
+      "userAction": "Confirm which party controls renewal decision."
+    },
+    {
+      "id": "P023",
+      "question": "What happens if the renewal notice deadline is missed?",
+      "category": "D. RENEWAL",
+      "priority": 23,
+      "description": "Determine consequences of failing to give timely non-renewal notice (automatic renewal, evergreen, etc.).",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["missed deadline consequences", "evergreen language", "renewal term upon missed deadline"],
+      "possibleEvidenceSources": ["renewal clause", "auto-renewal provision", "term clause"],
+      "determinationType": "DescriptionAnswer",
+      "consequenceCategories": ["financial-commitment", "termination-rights"],
+      "ambiguityHandling": "If consequences are not specified, return AMBIGUOUS.",
+      "userAction": "Assess risk of unintended renewal."
+    },
+    {
+      "id": "P024",
+      "question": "Are renewal terms different from the initial term?",
+      "category": "D. RENEWAL",
+      "priority": 24,
+      "description": "Determine if renewal terms (pricing, scope, SLAs, etc.) differ from initial term terms.",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["renewal pricing", "renewal scope changes", "renewal SLA changes", "renewal term modifications"],
+      "possibleEvidenceSources": ["renewal clause", "pricing exhibits", "SLA exhibits", "amendment terms"],
+      "determinationType": "ComparisonAnswer",
+      "consequenceCategories": ["cost", "performance", "negotiation"],
+      "ambiguityHandling": "If some terms are specified as different but others silent, return CONFLICTED with specific differences noted.",
+      "userAction": "Negotiate renewal terms before deadline if unfavorable."
+    },
+    {
+      "id": "P025",
+      "question": "Can the customer terminate for convenience?",
+      "category": "E. TERMINATION",
+      "priority": 25,
+      "description": "Determine if the customer has a right to terminate without cause.",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["termination for convenience language", "customer termination right", "no-cause termination"],
+      "possibleEvidenceSources": ["termination clause", "termination for convenience section", "order form terms"],
+      "determinationType": "TerminationRightsAnswer",
+      "consequenceCategories": ["exit-flexibility", "cost"],
+      "ambiguityHandling": "If termination right exists but labeled differently (e.g., 'discontinue'), include with evidence.",
+      "userAction": "Assess exit flexibility and associated costs."
+    },
+    {
+      "id": "P026",
+      "question": "Can the vendor terminate for convenience?",
+      "category": "E. TERMINATION",
+      "priority": 26,
+      "description": "Determine if the vendor has a right to terminate without cause.",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["vendor termination for convenience", "no-cause termination by vendor"],
+      "possibleEvidenceSources": ["termination clause", "vendor termination rights", "order form terms"],
+      "determinationType": "TerminationRightsAnswer",
+      "consequenceCategories": ["service-continuity", "transition-risk"],
+      "ambiguityHandling": "If vendor can terminate for convenience but with different terms than customer, return both with differences.",
+      "userAction": "Evaluate vendor termination risk to service continuity."
+    },
+    {
+      "id": "P027",
+      "question": "Can the customer terminate for cause?",
+      "category": "E. TERMINATION",
+      "priority": 27,
+      "description": "Determine if the customer can terminate for vendor breach or other cause events.",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["customer termination for cause", "material breach termination", "cause events"],
+      "possibleEvidenceSources": ["termination clause", "termination for cause section", "default provisions"],
+      "determinationType": "TerminationRightsAnswer",
+      "consequenceCategories": ["remedies", "leverage"],
+      "ambiguityHandling": "If cause termination exists but triggers are undefined, return AMBIGUOUS.",
+      "userAction": "Document cause termination triggers for enforcement."
+    },
+    {
+      "id": "P028",
+      "question": "Can the vendor terminate for cause?",
+      "category": "E. TERMINATION",
+      "priority": 28,
+      "description": "Determine if the vendor can terminate for customer breach or other cause events.",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["vendor termination for cause", "customer breach termination", "cause events"],
+      "possibleEvidenceSources": ["termination clause", "termination for cause section", "default provisions"],
+      "determinationType": "TerminationRightsAnswer",
+      "consequenceCategories": ["service-risk", "payment-obligations"],
+      "ambiguityHandling": "If cause termination exists but triggers are undefined, return AMBIGUOUS.",
+      "userAction": "Understand customer obligations to avoid termination."
+    },
+    {
+      "id": "P029",
+      "question": "What other termination rights are expressly provided?",
+      "category": "E. TERMINATION",
+      "priority": 29,
+      "description": "Identify any other express termination rights (insolvency, change of control, force majeure, regulatory, etc.).",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["special termination provisions", "specific trigger events", "party entitled"],
+      "possibleEvidenceSources": ["termination clause", "insolvency clause", "change of control clause", "force majeure clause", "regulatory clause"],
+      "determinationType": "TerminationRightsAnswer",
+      "consequenceCategories": ["risk", "planning"],
+      "ambiguityHandling": "Return all identified special termination rights with their specific triggers.",
+      "userAction": "Catalog all termination triggers for risk assessment."
+    },
+    {
+      "id": "P030",
+      "question": "What events trigger customer termination for cause?",
+      "category": "E. TERMINATION",
+      "priority": 30,
+      "description": "Enumerate specific events that give the customer the right to terminate for cause.",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["trigger events", "materiality thresholds", "cure provisions"],
+      "possibleEvidenceSources": ["termination for cause clause", "default definitions", "SLA breach provisions", "material breach definitions"],
+      "determinationType": "TerminationTriggersAnswer",
+      "consequenceCategories": ["enforcement", "monitoring"],
+      "ambiguityHandling": "If triggers reference 'material breach' without definition, return AMBIGUOUS with the reference.",
+      "userAction": "Define material breach thresholds for enforcement."
+    },
+    {
+      "id": "P031",
+      "question": "What events trigger vendor termination for cause?",
+      "category": "E. TERMINATION",
+      "priority": 31,
+      "description": "Enumerate specific events that give the vendor the right to terminate for cause.",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["trigger events", "materiality thresholds", "cure provisions"],
+      "possibleEvidenceSources": ["termination for cause clause", "default definitions", "payment default provisions", "material breach definitions"],
+      "determinationType": "TerminationTriggersAnswer",
+      "consequenceCategories": ["compliance", "payment-priority"],
+      "ambiguityHandling": "If triggers reference 'material breach' without definition, return AMBIGUOUS with the reference.",
+      "userAction": "Ensure compliance with identified trigger events."
+    },
+    {
+      "id": "P032",
+      "question": "Does insolvency or bankruptcy create a termination right?",
+      "category": "E. TERMINATION",
+      "priority": 32,
+      "description": "Determine if insolvency, bankruptcy, or similar proceedings trigger termination rights for either party.",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["insolvency termination language", "bankruptcy triggers", "ipso facto provisions"],
+      "possibleEvidenceSources": ["termination clause", "insolvency clause", "bankruptcy provisions", "general provisions"],
+      "determinationType": "BooleanAnswer",
+      "consequenceCategories": ["counterparty-risk", "enforceability"],
+      "ambiguityHandling": "If insolvency is referenced but termination right unclear, return AMBIGUOUS.",
+      "userAction": "Note ipso facto clause enforceability varies by jurisdiction."
+    },
+    {
+      "id": "P033",
+      "question": "Does change of control create a termination right?",
+      "category": "E. TERMINATION",
+      "priority": 33,
+      "description": "Determine if change of control of either party triggers a termination right for the other party.",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["change of control definition", "termination trigger", "consent requirements", "notice periods"],
+      "possibleEvidenceSources": ["termination clause", "change of control clause", "assignment clause", "general provisions"],
+      "determinationType": "TerminationRightsAnswer",
+      "consequenceCategories": ["M&A", "strategic-flexibility"],
+      "ambiguityHandling": "If change of control requires consent but not explicit termination, return AMBIGUOUS.",
+      "userAction": "Assess M&A implications of change of control provisions."
+    },
+    {
+      "id": "P034",
+      "question": "Does prolonged force majeure create a termination right?",
+      "category": "E. TERMINATION",
+      "priority": 34,
+      "description": "Determine if extended force majeure events give either party a termination right.",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["force majeure duration threshold", "termination right after threshold", "party entitled"],
+      "possibleEvidenceSources": ["force majeure clause", "termination clause", "prolonged force majeure provisions"],
+      "determinationType": "TerminationRightsAnswer",
+      "consequenceCategories": ["business-continuity", "disaster-recovery"],
+      "ambiguityHandling": "If force majeure clause exists but prolonged termination not addressed, return NOT_FOUND.",
+      "userAction": "Evaluate business continuity risk from extended force majeure."
+    },
+    {
+      "id": "P035",
+      "question": "What notice period applies to customer termination?",
+      "category": "E. TERMINATION",
+      "priority": 35,
+      "description": "Determine the notice period required for customer termination (by type: convenience, cause, etc.).",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["notice period duration", "notice form", "notice recipient", "termination type applicability"],
+      "possibleEvidenceSources": ["termination clause", "notice provisions", "termination for convenience", "termination for cause"],
+      "determinationType": "PeriodAnswer",
+      "consequenceCategories": ["planning", "cost"],
+      "ambiguityHandling": "If notice periods differ by termination type, return all with type attribution.",
+      "userAction": "Calendar notice requirements for each termination type."
+    },
+    {
+      "id": "P036",
+      "question": "What notice period applies to vendor termination?",
+      "category": "E. TERMINATION",
+      "priority": 36,
+      "description": "Determine the notice period required for vendor termination (by type: convenience, cause, etc.).",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["notice period duration", "notice form", "notice recipient", "termination type applicability"],
+      "possibleEvidenceSources": ["termination clause", "notice provisions", "termination for convenience", "termination for cause"],
+      "determinationType": "PeriodAnswer",
+      "consequenceCategories": ["transition-planning", "service-continuity"],
+      "ambiguityHandling": "If notice periods differ by termination type, return all with type attribution.",
+      "userAction": "Plan transition timeline based on vendor notice periods."
+    },
+    {
+      "id": "P037",
+      "question": "Is a cure period required before termination for breach?",
+      "category": "E. TERMINATION",
+      "priority": 37,
+      "description": "Determine if the agreement requires a cure period before termination for breach can be effected.",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["cure period language", "cure requirement", "cure period duration"],
+      "possibleEvidenceSources": ["termination for cause", "default provisions", "cure period clause"],
+      "determinationType": "BooleanAnswer",
+      "consequenceCategories": ["termination-timeline", "remediation"],
+      "ambiguityHandling": "If cure period applies to some breaches but not others, return AMBIGUOUS with details.",
+      "userAction": "Factor cure periods into termination timeline planning."
+    },
+    {
+      "id": "P038",
+      "question": "What cure period applies?",
+      "category": "E. TERMINATION",
+      "priority": 38,
+      "description": "Determine the duration and conditions of any cure period before termination for breach.",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["cure period duration", "cure start trigger", "cure standards", "curable vs non-curable breaches"],
+      "possibleEvidenceSources": ["termination for cause", "default provisions", "cure period clause", "material breach definitions"],
+      "determinationType": "PeriodAnswer",
+      "consequenceCategories": ["termination-timeline", "remediation-window"],
+      "ambiguityHandling": "If cure periods vary by breach type, return all with breach type attribution.",
+      "userAction": "Document cure periods for each breach category."
+    },
+    {
+      "id": "P039",
+      "question": "When does termination become effective?",
+      "category": "E. TERMINATION",
+      "priority": 39,
+      "description": "Determine the effective date of termination (immediate, end of notice period, end of billing period, etc.).",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["termination effective date language", "notice period end", "billing period alignment"],
+      "possibleEvidenceSources": ["termination clause", "notice provisions", "effect of termination section"],
+      "determinationType": "DateAnswer",
+      "consequenceCategories": ["billing", "service-cessation", "obligations"],
+      "ambiguityHandling": "If effective date differs by termination type, return all with type attribution.",
+      "userAction": "Align termination effective date with billing and transition planning."
+    },
+    {
+      "id": "P040",
+      "question": "What happens to outstanding payments after termination?",
+      "category": "E. TERMINATION",
+      "priority": 40,
+      "description": "Determine treatment of accrued but unpaid amounts, prepaid amounts, and invoiced amounts post-termination.",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["accrued payments", "prepaid amounts", "payment obligations post-termination"],
+      "possibleEvidenceSources": ["effect of termination", "payment clause", "termination consequences", "fee provisions"],
+      "determinationType": "PostTerminationAnswer",
+      "consequenceCategories": ["financial", "cash-flow"],
+      "ambiguityHandling": "If payment treatment differs by termination type, return all with type attribution.",
+      "userAction": "Model cash flow impact of termination scenarios."
+    },
+    {
+      "id": "P041",
+      "question": "Are refunds required after termination?",
+      "category": "E. TERMINATION",
+      "priority": 41,
+      "description": "Determine if prepaid fees must be refunded upon termination (pro-rata, full, or none).",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["refund provisions", "pro-rata refund language", "prepaid fee treatment"],
+      "possibleEvidenceSources": ["effect of termination", "payment clause", "termination for convenience", "termination consequences"],
+      "determinationType": "PostTerminationAnswer",
+      "consequenceCategories": ["financial-recovery", "cash-flow"],
+      "ambiguityHandling": "If refund terms differ by termination type, return all with type attribution.",
+      "userAction": "Calculate potential refund exposure."
+    },
+    {
+      "id": "P042",
+      "question": "Are early termination fees or other termination charges payable?",
+      "category": "E. TERMINATION",
+      "priority": 42,
+      "description": "Identify any early termination fees, liquidated damages, or other charges triggered by termination.",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["termination fee amount", "liquidated damages", "early termination charge", "calculation method"],
+      "possibleEvidenceSources": ["termination clause", "early termination fee provision", "liquidated damages clause", "fee schedule"],
+      "determinationType": "MonetaryAnswer",
+      "consequenceCategories": ["exit-cost", "negotiation"],
+      "ambiguityHandling": "If fees vary by termination type or timing, return all with conditions.",
+      "userAction": "Quantify termination cost exposure."
+    },
+    {
+      "id": "P043",
+      "question": "What post-termination obligations apply?",
+      "category": "E. TERMINATION",
+      "priority": 43,
+      "description": "Identify continuing obligations after termination (data return, transition, confidentiality, etc.).",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["post-termination obligations", "transition assistance", "data return", "confidentiality survival"],
+      "possibleEvidenceSources": ["effect of termination", "survival clause", "data return clause", "transition assistance clause", "confidentiality clause"],
+      "determinationType": "PostTerminationAnswer",
+      "consequenceCategories": ["compliance", "operational", "cost"],
+      "ambiguityHandling": "Return all identified post-termination obligations with their deadlines and conditions.",
+      "userAction": "Create termination compliance checklist."
+    },
+    {
+      "id": "P044",
+      "question": "Which provisions survive termination or expiration?",
+      "category": "E. TERMINATION",
+      "priority": 44,
+      "description": "Identify all provisions expressly stated to survive termination or expiration.",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["survival clause", "surviving provisions list", "survival duration"],
+      "possibleEvidenceSources": ["survival clause", "general provisions", "confidentiality clause", "IP clause", "indemnification clause"],
+      "determinationType": "ProvisionAnswer",
+      "consequenceCategories": ["ongoing-obligations", "liability", "compliance"],
+      "ambiguityHandling": "If survival clause references 'all provisions that by their nature should survive' without listing, return AMBIGUOUS with the general language.",
+      "userAction": "Catalog surviving provisions for ongoing compliance."
+    },
+    {
+      "id": "P045",
+      "question": "What fees are payable under the agreement?",
+      "category": "F. FEES AND PAYMENT",
+      "priority": 45,
+      "description": "Enumerate all fee types, amounts, and structures payable under the agreement.",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["fee names", "amounts", "currencies", "pricing basis", "frequency", "payer/payee"],
+      "possibleEvidenceSources": ["fee schedule", "pricing exhibit", "order forms", "SOWs", "payment clause", "fee definitions"],
+      "determinationType": "FeeAnswer",
+      "consequenceCategories": ["budgeting", "cost-tracking", "billing"],
+      "ambiguityHandling": "If fees reference external documents not provided, return available fees and note missing references.",
+      "userAction": "Build complete fee inventory for financial modeling."
+    },
+    {
+      "id": "P046",
+      "question": "Who pays the fees?",
+      "category": "F. FEES AND PAYMENT",
+      "priority": 46,
+      "description": "Identify the paying party for each fee (customer, specific affiliate, third party).",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["payer identification", "payment obligation language"],
+      "possibleEvidenceSources": ["fee schedule", "payment clause", "party definitions", "order forms"],
+      "determinationType": "PartyAnswer",
+      "consequenceCategories": ["payment-responsibility", "intercompany"],
+      "ambiguityHandling": "If payer differs by fee type, return all with fee attribution.",
+      "userAction": "Confirm payment responsibility aligns with budgeting."
+    },
+    {
+      "id": "P047",
+      "question": "Who receives the fees?",
+      "category": "F. FEES AND PAYMENT",
+      "priority": 47,
+      "description": "Identify the payee for each fee (vendor, affiliate, third party, escrow).",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["payee identification", "payment instructions", "beneficiary details"],
+      "possibleEvidenceSources": ["fee schedule", "payment clause", "payment instructions", "wire instructions exhibit"],
+      "determinationType": "PartyAnswer",
+      "consequenceCategories": ["payment-processing", "tax", "compliance"],
+      "ambiguityHandling": "If payee differs by fee type, return all with fee attribution.",
+      "userAction": "Verify payee details for payment processing."
+    },
+    {
+      "id": "P048",
+      "question": "What is the pricing basis?",
+      "category": "F. FEES AND PAYMENT",
+      "priority": 48,
+      "description": "Determine the pricing model for each fee (fixed, time & materials, consumption, tiered, per-user, per-transaction, milestone).",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["pricing model", "basis description", "tier definitions", "rate cards"],
+      "possibleEvidenceSources": ["fee schedule", "pricing exhibit", "SOW", "rate card exhibit", "order forms"],
+      "determinationType": "DescriptionAnswer",
+      "consequenceCategories": ["cost-predictability", "usage-monitoring", "audit"],
+      "ambiguityHandling": "If pricing basis differs by fee or service, return all with fee/service attribution.",
+      "userAction": "Align pricing basis with usage tracking and budgeting."
+    },
+    {
+      "id": "P049",
+      "question": "What recurring payment frequency applies?",
+      "category": "F. FEES AND PAYMENT",
+      "priority": 49,
+      "description": "Determine payment frequency for recurring fees (monthly, quarterly, annually, etc.).",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["payment frequency", "billing cycle", "invoice timing"],
+      "possibleEvidenceSources": ["payment clause", "fee schedule", "billing provisions", "order forms"],
+      "determinationType": "PeriodAnswer",
+      "consequenceCategories": ["cash-flow", "accruals", "budgeting"],
+      "ambiguityHandling": "If frequency differs by fee type, return all with fee attribution.",
+      "userAction": "Configure billing calendar and accrual schedules."
+    },
+    {
+      "id": "P050",
       "question": "Are there minimum commitments?",
-      "category": "money",
-      "priority": 1,
-      "description": "Identifies minimum spend, volume, or usage commitments",
-      "relatedMasterQuestionIds": [
-        "mq-commercial-008",
-        "mq-commercial-009"
-      ],
-      "requiredEvidence": [
-        "Minimum commitment clause",
-        "Volume commitments",
-        "SOW scope"
-      ],
-      "possibleEvidenceSources": [
-        "uploaded-documents"
-      ],
-      "determinationType": "boolean"
+      "category": "F. FEES AND PAYMENT",
+      "priority": 50,
+      "description": "Determine if the agreement includes minimum purchase, usage, or spend commitments.",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["minimum commitment language", "commitment amount", "commitment period", "true-up provisions"],
+      "possibleEvidenceSources": ["fee schedule", "pricing exhibit", "minimum commitment clause", "volume commitments", "order forms"],
+      "determinationType": "BooleanAnswer",
+      "consequenceCategories": ["financial-commitment", "usage-planning", "true-up-risk"],
+      "ambiguityHandling": "If minimums are referenced but not quantified, return AMBIGUOUS.",
+      "userAction": "Quantify minimum commitments for budget planning."
     },
     {
-      "id": "pq-money-004",
-      "question": "Can the vendor increase pricing?",
-      "category": "money",
-      "priority": 1,
-      "description": "Identifies price increase rights and limitations",
-      "relatedMasterQuestionIds": [
-        "mq-commercial-010",
-        "mq-commercial-011"
-      ],
-      "requiredEvidence": [
-        "Price increase clause",
-        "Pricing schedule terms"
-      ],
-      "possibleEvidenceSources": [
-        "uploaded-documents"
-      ],
-      "determinationType": "boolean"
+      "id": "P051",
+      "question": "What is the minimum commitment amount?",
+      "category": "F. FEES AND PAYMENT",
+      "priority": 51,
+      "description": "Quantify the minimum commitment amount, period, and conditions.",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["minimum amount", "currency", "commitment period", "measurement basis", "true-up mechanism"],
+      "possibleEvidenceSources": ["fee schedule", "pricing exhibit", "minimum commitment clause", "volume commitments", "order forms"],
+      "determinationType": "MonetaryAnswer",
+      "consequenceCategories": ["financial-commitment", "budget-floor", "true-up-exposure"],
+      "ambiguityHandling": "If minimums vary by period or service, return all with period/service attribution.",
+      "userAction": "Model minimum commitment impact on budget."
     },
     {
-      "id": "pq-money-005",
-      "question": "Are there upcoming price changes?",
-      "category": "money",
-      "priority": 2,
-      "description": "Identifies scheduled or notified price changes",
-      "relatedMasterQuestionIds": [
-        "mq-commercial-012",
-        "mq-commercial-013"
-      ],
-      "requiredEvidence": [
-        "Price increase notices",
-        "Pricing schedule effective dates",
-        "Amendment pricing"
-      ],
-      "possibleEvidenceSources": [
-        "uploaded-documents",
-        "vendor-communications"
-      ],
-      "determinationType": "date"
+      "id": "P052",
+      "question": "Are there usage or overage charges?",
+      "category": "F. FEES AND PAYMENT",
+      "priority": 52,
+      "description": "Determine if fees include usage-based charges or overage rates beyond included amounts.",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["usage-based pricing", "overage rates", "included quantities", "measurement units"],
+      "possibleEvidenceSources": ["fee schedule", "pricing exhibit", "usage charges clause", "SOW", "rate cards"],
+      "determinationType": "BooleanAnswer",
+      "consequenceCategories": ["variable-cost", "usage-monitoring", "budget-variance"],
+      "ambiguityHandling": "If usage charges referenced but rates not specified, return AMBIGUOUS.",
+      "userAction": "Implement usage tracking for variable cost management."
     },
     {
-      "id": "pq-money-006",
-      "question": "Do available invoices/payment evidence appear consistent with contractual terms?",
-      "category": "money",
-      "priority": 2,
-      "description": "Compares actual billing against contractual pricing",
-      "relatedMasterQuestionIds": [
-        "mq-commercial-014",
-        "mq-commercial-015",
-        "mq-evidence-001"
-      ],
-      "requiredEvidence": [
-        "Invoices",
-        "Receipts",
-        "Contractual pricing terms"
-      ],
-      "possibleEvidenceSources": [
-        "uploaded-documents",
-        "accounts-payable-system"
-      ],
-      "determinationType": "consistency"
+      "id": "P053",
+      "question": "What charges apply to usage above the included amount?",
+      "category": "F. FEES AND PAYMENT",
+      "priority": 53,
+      "description": "Quantify overage rates, units, and calculation methods for usage exceeding included amounts.",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["overage rates", "per-unit pricing", "tiered overage pricing", "measurement units", "calculation method"],
+      "possibleEvidenceSources": ["fee schedule", "pricing exhibit", "usage charges clause", "rate cards", "SOW"],
+      "determinationType": "MonetaryAnswer",
+      "consequenceCategories": ["variable-cost", "usage-governance", "budget-variance"],
+      "ambiguityHandling": "If overage rates are tiered or volume-dependent, return all tiers with conditions.",
+      "userAction": "Monitor usage against included amounts to manage overage exposure."
     },
     {
-      "id": "pq-obligations-001",
-      "question": "What are our major obligations?",
-      "category": "obligations",
-      "priority": 1,
-      "description": "Summarizes customer's key contractual obligations",
-      "relatedMasterQuestionIds": [
-        "mq-obligations-001",
-        "mq-obligations-002",
-        "mq-obligations-003"
-      ],
-      "requiredEvidence": [
-        "MSA obligations sections",
-        "SOW deliverables",
-        "Order Form commitments"
-      ],
-      "possibleEvidenceSources": [
-        "uploaded-documents"
-      ],
-      "determinationType": "summary"
+      "id": "P054",
+      "question": "Can prices increase during the term?",
+      "category": "F. FEES AND PAYMENT",
+      "priority": 54,
+      "description": "Determine if the vendor has the right to increase prices during the agreement term.",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["price increase right", "increase mechanism", "notice requirements", "frequency limits"],
+      "possibleEvidenceSources": ["price increase clause", "fee schedule", "pricing exhibit", "renewal terms", "amendment provisions"],
+      "determinationType": "BooleanAnswer",
+      "consequenceCategories": ["cost-escalation", "budget-risk", "negotiation"],
+      "ambiguityHandling": "If price increases permitted but mechanism undefined, return AMBIGUOUS.",
+      "userAction": "Model price increase scenarios for budget planning."
     },
     {
-      "id": "pq-obligations-002",
-      "question": "What are the vendor's major obligations?",
-      "category": "obligations",
-      "priority": 1,
-      "description": "Summarizes vendor's key contractual obligations",
-      "relatedMasterQuestionIds": [
-        "mq-obligations-004",
-        "mq-obligations-005",
-        "mq-obligations-006"
-      ],
-      "requiredEvidence": [
-        "MSA obligations sections",
-        "SLA commitments",
-        "SOW deliverables"
-      ],
-      "possibleEvidenceSources": [
-        "uploaded-documents"
-      ],
-      "determinationType": "summary"
+      "id": "P055",
+      "question": "What price-increase mechanism applies?",
+      "category": "F. FEES AND PAYMENT",
+      "priority": 55,
+      "description": "Identify the mechanism for price increases (CPI, fixed percentage, vendor discretion, market rate, mutual agreement).",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["increase mechanism description", "index reference", "percentage caps", "approval requirements"],
+      "possibleEvidenceSources": ["price increase clause", "fee schedule", "pricing exhibit", "CPI provisions", "mutual agreement requirements"],
+      "determinationType": "DescriptionAnswer",
+      "consequenceCategories": ["cost-predictability", "audit-rights", "negotiation-leverage"],
+      "ambiguityHandling": "If multiple mechanisms apply to different fees, return all with fee attribution.",
+      "userAction": "Verify increase mechanism is objectively verifiable."
     },
     {
-      "id": "pq-obligations-003",
-      "question": "Are there usage, volume, minimum-spend or other commitments?",
-      "category": "obligations",
-      "priority": 1,
-      "description": "Identifies quantified commitments",
-      "relatedMasterQuestionIds": [
-        "mq-commercial-008",
-        "mq-commercial-009",
-        "mq-obligations-007"
-      ],
-      "requiredEvidence": [
-        "Volume commitments",
-        "Minimum spend clauses",
-        "Usage commitments"
-      ],
-      "possibleEvidenceSources": [
-        "uploaded-documents"
-      ],
-      "determinationType": "inventory"
+      "id": "P056",
+      "question": "What is the maximum stated price increase, if any?",
+      "category": "F. FEES AND PAYMENT",
+      "priority": 56,
+      "description": "Determine any cap on price increases (percentage, absolute amount, index-linked cap).",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["maximum increase percentage", "cap amount", "cap frequency", "cap applicability"],
+      "possibleEvidenceSources": ["price increase clause", "fee schedule", "pricing exhibit", "cap provisions"],
+      "determinationType": "MonetaryAnswer",
+      "consequenceCategories": ["cost-ceiling", "budget-certainty"],
+      "ambiguityHandling": "If caps differ by fee type or period, return all with attribution.",
+      "userAction": "Model worst-case price increase scenario."
     },
     {
-      "id": "pq-obligations-004",
-      "question": "What happens if either side fails to perform?",
-      "category": "obligations",
-      "priority": 2,
-      "description": "Identifies remedies for breach or non-performance",
-      "relatedMasterQuestionIds": [
-        "mq-remedies-001",
-        "mq-remedies-002",
-        "mq-consequences-005"
-      ],
-      "requiredEvidence": [
-        "Remedies clause",
-        "Breach provisions",
-        "SLA remedies"
-      ],
-      "possibleEvidenceSources": [
-        "uploaded-documents"
-      ],
-      "determinationType": "consequence"
+      "id": "P057",
+      "question": "Are taxes payable in addition to the stated fees?",
+      "category": "F. FEES AND PAYMENT",
+      "priority": 57,
+      "description": "Determine if taxes (sales, VAT, GST, withholding) are excluded from stated fees and payable additionally.",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["tax treatment language", "taxes additional clause", "tax responsibility allocation"],
+      "possibleEvidenceSources": ["fee schedule", "payment clause", "tax clause", "pricing exhibit", "invoice terms"],
+      "determinationType": "BooleanAnswer",
+      "consequenceCategories": ["total-cost", "tax-compliance", "gross-up"],
+      "ambiguityHandling": "If tax treatment differs by fee type or jurisdiction, return all with attribution.",
+      "userAction": "Calculate total cost including taxes for budgeting."
     },
     {
-      "id": "pq-risk-001",
-      "question": "What are the major contractual risks?",
-      "category": "risk",
-      "priority": 1,
-      "description": "Identifies key risk areas in the contractual relationship",
-      "relatedMasterQuestionIds": [
-        "mq-risk-001",
-        "mq-risk-002",
-        "mq-risk-003"
-      ],
-      "requiredEvidence": [
-        "Liability clauses",
-        "Indemnity clauses",
-        "Termination provisions"
-      ],
-      "possibleEvidenceSources": [
-        "uploaded-documents"
-      ],
-      "determinationType": "summary"
+      "id": "P058",
+      "question": "What late-payment consequences apply?",
+      "category": "F. FEES AND PAYMENT",
+      "priority": 58,
+      "description": "Identify interest rates, late fees, suspension rights, or other consequences for late payment.",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["late payment interest rate", "late fee amount", "suspension rights", "grace period", "compounding"],
+      "possibleEvidenceSources": ["payment clause", "late payment provisions", "interest clause", "suspension clause", "fee schedule"],
+      "determinationType": "MonetaryAnswer",
+      "consequenceCategories": ["cash-flow", "service-continuity", "credit-risk"],
+      "ambiguityHandling": "If consequences differ by fee type or party, return all with attribution.",
+      "userAction": "Prioritize payment timing to avoid late consequences."
     },
     {
-      "id": "pq-risk-002",
-      "question": "What is our liability exposure?",
-      "category": "risk",
-      "priority": 1,
-      "description": "Identifies liability caps, exclusions, and uncapped exposures",
-      "relatedMasterQuestionIds": [
-        "mq-risk-004",
-        "mq-risk-005",
-        "mq-risk-006"
-      ],
-      "requiredEvidence": [
-        "Limitation of liability clause",
-        "Indemnity clauses",
-        "Exclusions"
-      ],
-      "possibleEvidenceSources": [
-        "uploaded-documents"
-      ],
-      "determinationType": "financial"
+      "id": "P059",
+      "question": "Are expenses or additional charges reimbursable?",
+      "category": "F. FEES AND PAYMENT",
+      "priority": 59,
+      "description": "Determine if travel, materials, third-party costs, or other expenses are reimbursable beyond stated fees.",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["reimbursable expense categories", "approval requirements", "markup provisions", "expense caps", "documentation requirements"],
+      "possibleEvidenceSources": ["expense clause", "reimbursement provisions", "SOW", "fee schedule", "travel policy references"],
+      "determinationType": "DescriptionAnswer",
+      "consequenceCategories": ["variable-cost", "approval-process", "audit"],
+      "ambiguityHandling": "If expenses are reimbursable but categories undefined, return AMBIGUOUS.",
+      "userAction": "Establish expense approval and tracking process."
     },
     {
-      "id": "pq-risk-003",
-      "question": "What indemnities apply?",
-      "category": "risk",
-      "priority": 1,
-      "description": "Identifies indemnification obligations in both directions",
-      "relatedMasterQuestionIds": [
-        "mq-risk-007",
-        "mq-risk-008"
-      ],
-      "requiredEvidence": [
-        "Indemnity clauses",
-        "IP indemnity",
-        "Data/privacy indemnity"
-      ],
-      "possibleEvidenceSources": [
-        "uploaded-documents"
-      ],
-      "determinationType": "inventory"
+      "id": "P060",
+      "question": "What is the stated contractual recurring value?",
+      "category": "F. FEES AND PAYMENT",
+      "priority": 60,
+      "description": "Extract the explicitly stated recurring contract value (e.g., '$10,000 per month', '$120,000 per year').",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["explicit recurring amount", "frequency", "currency", "contractual basis"],
+      "possibleEvidenceSources": ["fee schedule", "pricing exhibit", "order forms", "MSA fee clause", "recurring fee definitions"],
+      "determinationType": "MonetaryAnswer",
+      "consequenceCategories": ["contract-value", "ARR", "commitment"],
+      "ambiguityHandling": "If multiple recurring values exist for different services, return all with service attribution.",
+      "userAction": "Distinguish contractual recurring value from invoice amounts."
     },
     {
-      "id": "pq-risk-004",
-      "question": "What important security/data/privacy obligations exist?",
-      "category": "risk",
-      "priority": 1,
-      "description": "Identifies data protection, security, and privacy commitments",
-      "relatedMasterQuestionIds": [
-        "mq-risk-009",
-        "mq-risk-010",
-        "mq-dpa-001"
-      ],
-      "requiredEvidence": [
-        "DPA",
-        "Security addendum",
-        "Privacy policy references"
-      ],
-      "possibleEvidenceSources": [
-        "uploaded-documents"
-      ],
-      "determinationType": "summary"
+      "id": "P061",
+      "question": "What annualized value follows from the stated recurring amount and payment frequency?",
+      "category": "F. FEES AND PAYMENT",
+      "priority": 61,
+      "description": "Derived: Calculate annualized value from contractual recurring amount × frequency (only when both established by evidence).",
+      "relatedMasterQuestionIds": ["P049", "P060"],
+      "requiredEvidence": ["recurring amount", "payment frequency", "derivation calculation"],
+      "possibleEvidenceSources": ["P060 evidence", "P049 evidence", "calculation"],
+      "determinationType": "DerivedFinancialAnswer",
+      "consequenceCategories": ["ARR", "budgeting", "valuation"],
+      "ambiguityHandling": "Only answer when P060 and P049 are both FOUND with compatible evidence. Otherwise NOT_FOUND.",
+      "userAction": "Use only for contractual ARR, not invoice-based estimates."
     },
     {
-      "id": "pq-risk-005",
-      "question": "Are there material restrictions or commitments we should know about?",
-      "category": "risk",
-      "priority": 2,
-      "description": "Identifies non-compete, exclusivity, or other restrictive covenants",
-      "relatedMasterQuestionIds": [
-        "mq-risk-011",
-        "mq-risk-012",
-        "mq-obligations-008"
-      ],
-      "requiredEvidence": [
-        "Restrictive covenants",
-        "Exclusivity clauses",
-        "Non-compete clauses"
-      ],
-      "possibleEvidenceSources": [
-        "uploaded-documents"
-      ],
-      "determinationType": "inventory"
+      "id": "P062",
+      "question": "What total contractual commitment follows from the stated fee and contractual term?",
+      "category": "F. FEES AND PAYMENT",
+      "priority": 62,
+      "description": "Derived: Calculate total contractual commitment from recurring fee × term (only when both established by evidence).",
+      "relatedMasterQuestionIds": ["P015", "P060"],
+      "requiredEvidence": ["recurring amount", "contractual term", "derivation calculation"],
+      "possibleEvidenceSources": ["P060 evidence", "P015 evidence", "calculation"],
+      "determinationType": "DerivedFinancialAnswer",
+      "consequenceCategories": ["total-contract-value", "commitment", "procurement"],
+      "ambiguityHandling": "Only answer when P060 and P015 are both FOUND with compatible evidence. Otherwise NOT_FOUND.",
+      "userAction": "Use for total contract value reporting, not estimates."
     },
     {
-      "id": "pq-changes-001",
-      "question": "Did an amendment change an important term?",
-      "category": "changes",
-      "priority": 1,
-      "description": "Identifies material amendments to key provisions",
-      "relatedMasterQuestionIds": [
-        "mq-contractual-009",
-        "mq-contractual-010"
-      ],
-      "requiredEvidence": [
-        "All amendments",
-        "Original terms",
-        "Amended terms"
-      ],
-      "possibleEvidenceSources": [
-        "uploaded-documents"
-      ],
-      "determinationType": "comparison"
+      "id": "P063",
+      "question": "What are the customer's material obligations?",
+      "category": "G. OBLIGATIONS",
+      "priority": 63,
+      "description": "Identify the customer's material contractual obligations (payment, cooperation, access, data provision, compliance, etc.).",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["obligation descriptions", "performance standards", "deadlines", "consequences of breach"],
+      "possibleEvidenceSources": ["customer obligations clause", "scope of work", "SLA", "payment clause", "cooperation clause", "compliance clause"],
+      "determinationType": "InventoryAnswer",
+      "consequenceCategories": ["compliance", "performance", "breach-risk"],
+      "ambiguityHandling": "Return all identified obligations with their evidence. Distinguish material from administrative.",
+      "userAction": "Track compliance with material obligations."
     },
     {
-      "id": "pq-changes-002",
-      "question": "Do any available documents appear to contradict one another?",
-      "category": "changes",
-      "priority": 1,
-      "description": "Identifies potential contradictions across documents",
-      "relatedMasterQuestionIds": [
-        "mq-evidence-002",
-        "mq-conflict-001"
-      ],
-      "requiredEvidence": [
-        "All contractual documents",
-        "Commercial documents",
-        "Operational records"
-      ],
-      "possibleEvidenceSources": [
-        "uploaded-documents"
-      ],
-      "determinationType": "conflict"
+      "id": "P064",
+      "question": "What are the vendor's material obligations?",
+      "category": "G. OBLIGATIONS",
+      "priority": 64,
+      "description": "Identify the vendor's material contractual obligations (service delivery, performance standards, support, maintenance, compliance, etc.).",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["obligation descriptions", "performance standards", "deadlines", "consequences of breach", "service levels"],
+      "possibleEvidenceSources": ["vendor obligations clause", "scope of services", "SLA", "support obligations", "maintenance obligations", "compliance clause"],
+      "determinationType": "InventoryAnswer",
+      "consequenceCategories": ["service-delivery", "performance-monitoring", "remedies"],
+      "ambiguityHandling": "Return all identified obligations with their evidence. Distinguish material from administrative.",
+      "userAction": "Monitor vendor performance against material obligations."
     },
     {
-      "id": "pq-changes-003",
-      "question": "Does any document appear to override or supersede another?",
-      "category": "changes",
-      "priority": 1,
-      "description": "Identifies precedence/supersession relationships",
-      "relatedMasterQuestionIds": [
-        "mq-contractual-011",
-        "mq-precedence-001"
-      ],
-      "requiredEvidence": [
-        "Entire agreement clause",
-        "Order of precedence clause",
-        "Amendment terms"
-      ],
-      "possibleEvidenceSources": [
-        "uploaded-documents"
-      ],
-      "determinationType": "precedence"
+      "id": "P065",
+      "question": "What dependencies does either party have on the other party?",
+      "category": "G. OBLIGATIONS",
+      "priority": 65,
+      "description": "Identify mutual dependencies (customer must provide data/access for vendor to perform; vendor must deliver for customer to use).",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["dependency descriptions", "condition precedent language", "cooperation requirements", "access/data requirements"],
+      "possibleEvidenceSources": ["cooperation clause", "dependencies section", "customer obligations", "vendor obligations", "prerequisites"],
+      "determinationType": "InventoryAnswer",
+      "consequenceCategories": ["delivery-risk", "delay-excuses", "performance-excuses"],
+      "ambiguityHandling": "Return all identified dependencies with responsible party and evidence.",
+      "userAction": "Map dependencies for project planning and risk management."
     },
     {
-      "id": "pq-changes-004",
-      "question": "Are there materially ambiguous provisions?",
-      "category": "changes",
-      "priority": 2,
-      "description": "Identifies provisions with unclear or multiple reasonable interpretations",
-      "relatedMasterQuestionIds": [
-        "mq-ambiguity-001",
-        "mq-ambiguity-002"
-      ],
-      "requiredEvidence": [
-        "All contractual provisions"
-      ],
-      "possibleEvidenceSources": [
-        "uploaded-documents"
-      ],
-      "determinationType": "ambiguity"
+      "id": "P066",
+      "question": "What deadlines or time-based obligations apply?",
+      "category": "G. OBLIGATIONS",
+      "priority": 66,
+      "description": "Identify all specific deadlines, delivery dates, response times, or time-bound obligations.",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["specific dates", "time periods", "deadlines", "response times", "delivery schedules"],
+      "possibleEvidenceSources": ["SOW", "deliverables schedule", "SLA", "milestones", "implementation timeline", "response time commitments"],
+      "determinationType": "InventoryAnswer",
+      "consequenceCategories": ["project-management", "breach-triggers", "penalties"],
+      "ambiguityHandling": "If deadlines reference external schedules not provided, return available deadlines and note gaps.",
+      "userAction": "Calendar all contractual deadlines for tracking."
     },
     {
-      "id": "pq-completeness-001",
-      "question": "Do we appear to have the important documents for this relationship?",
-      "category": "completeness",
-      "priority": 1,
-      "description": "Assesses document coverage against expected ecosystem",
-      "relatedMasterQuestionIds": [
-        "mq-inventory-001",
-        "mq-inventory-002"
-      ],
-      "requiredEvidence": [
-        "Uploaded document inventory",
-        "Expected ecosystem model"
-      ],
-      "possibleEvidenceSources": [
-        "uploaded-documents",
-        "ecosystem-model"
-      ],
-      "determinationType": "assessment"
+      "id": "P067",
+      "question": "What consequences apply to failure to perform a material obligation?",
+      "category": "G. OBLIGATIONS",
+      "priority": 67,
+      "description": "Identify remedies for material breach: termination, service credits, damages, specific performance, cure rights.",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["remedy descriptions", "trigger thresholds", "remedy limitations", "exclusive remedy language"],
+      "possibleEvidenceSources": ["remedies clause", "termination for cause", "SLA credits", "liquidated damages", "specific performance", "exclusive remedy clause"],
+      "determinationType": "ConsequenceAnswer",
+      "consequenceCategories": ["enforcement", "leverage", "risk-allocation"],
+      "ambiguityHandling": "If remedies differ by obligation type, return all with obligation attribution.",
+      "userAction": "Understand remedy hierarchy for breach response planning."
     },
     {
-      "id": "pq-completeness-002",
-      "question": "What important documents are missing?",
-      "category": "completeness",
-      "priority": 1,
-      "description": "Identifies gaps in document coverage",
-      "relatedMasterQuestionIds": [
-        "mq-inventory-003",
-        "mq-inventory-004"
-      ],
-      "requiredEvidence": [
-        "Expected ecosystem model",
-        "Uploaded document inventory"
-      ],
-      "possibleEvidenceSources": [
-        "ecosystem-model",
-        "uploaded-documents"
-      ],
-      "determinationType": "gap-analysis"
+      "id": "P068",
+      "question": "What is the general liability cap?",
+      "category": "H. LIABILITY",
+      "priority": 68,
+      "description": "Determine the overall monetary cap on liability (e.g., 1x annual fees, $1M, unlimited).",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["cap amount", "cap currency", "calculation basis", "cap scope"],
+      "possibleEvidenceSources": ["limitation of liability clause", "liability cap section", "general liability provisions"],
+      "determinationType": "MonetaryAnswer",
+      "consequenceCategories": ["risk-exposure", "insurance", "negotiation"],
+      "ambiguityHandling": "If multiple caps apply (per claim, aggregate, annual), return all with scope attribution.",
+      "userAction": "Assess adequacy of liability cap for risk profile."
     },
     {
-      "id": "pq-completeness-003",
-      "question": "Which important questions cannot currently be answered because evidence is missing?",
-      "category": "completeness",
-      "priority": 1,
-      "description": "Maps unanswered priority questions to missing evidence",
-      "relatedMasterQuestionIds": [
-        "mq-evidence-003",
-        "mq-evidence-004"
-      ],
-      "requiredEvidence": [
-        "Priority questions",
-        "Available evidence inventory"
-      ],
-      "possibleEvidenceSources": [
-        "priority-questions",
-        "uploaded-documents"
-      ],
-      "determinationType": "gap-analysis"
+      "id": "P069",
+      "question": "What is the basis used to calculate the liability cap?",
+      "category": "H. LIABILITY",
+      "priority": 69,
+      "description": "Identify the basis for calculating the cap (contract value, fees paid, fees payable, annual fees, fixed amount).",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["calculation basis description", "reference period", "fee inclusions/exclusions"],
+      "possibleEvidenceSources": ["limitation of liability clause", "liability cap definition", "fees definition"],
+      "determinationType": "DescriptionAnswer",
+      "consequenceCategories": ["cap-calculation", "audit", "dispute"],
+      "ambiguityHandling": "If basis is ambiguous (e.g., 'fees under this agreement' without definition), return AMBIGUOUS.",
+      "userAction": "Verify cap calculation basis matches fee structure."
     },
     {
-      "id": "pq-completeness-004",
-      "question": "Where would the missing information most likely be found?",
-      "category": "completeness",
-      "priority": 2,
-      "description": "Suggests sources for missing evidence",
-      "relatedMasterQuestionIds": [
-        "mq-evidence-005",
-        "mq-evidence-006"
-      ],
-      "requiredEvidence": [
-        "Missing document types",
-        "Typical document locations"
-      ],
-      "possibleEvidenceSources": [
-        "ecosystem-model",
-        "vendor-portal",
-        "internal-systems"
-      ],
-      "determinationType": "guidance"
+      "id": "P070",
+      "question": "Whose liability is subject to the general cap?",
+      "category": "H. LIABILITY",
+      "priority": 70,
+      "description": "Determine which party's liability is capped (customer, vendor, both, neither).",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["capped party identification", "mutual vs unilateral cap"],
+      "possibleEvidenceSources": ["limitation of liability clause", "cap provisions", "party-specific limitations"],
+      "determinationType": "PartyAnswer",
+      "consequenceCategories": ["risk-allocation", "negotiation"],
+      "ambiguityHandling": "If cap applies asymmetrically, return each party's cap status separately.",
+      "userAction": "Assess symmetry of liability protection."
     },
     {
-      "id": "pq-completeness-005",
-      "question": "What should the user do next to obtain it?",
-      "category": "completeness",
-      "priority": 2,
-      "description": "Provides actionable next steps for obtaining missing evidence",
-      "relatedMasterQuestionIds": [
-        "mq-evidence-007",
-        "mq-user-action-001"
-      ],
-      "requiredEvidence": [
-        "Missing evidence inventory",
-        "Available acquisition methods"
-      ],
-      "possibleEvidenceSources": [
-        "ecosystem-model",
-        "vendor-contact-info"
-      ],
-      "determinationType": "action"
+      "id": "P071",
+      "question": "Which liabilities are excluded from the cap?",
+      "category": "H. LIABILITY",
+      "priority": 71,
+      "description": "Identify liability categories expressly excluded from the general cap (IP infringement, confidentiality, indemnification, gross negligence, fraud, etc.).",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["carve-out categories", "excluded liability types", "uncapped liability descriptions"],
+      "possibleEvidenceSources": ["limitation of liability clause", "carve-out provisions", "exclusions from cap", "indemnification clause"],
+      "determinationType": "InventoryAnswer",
+      "consequenceCategories": ["unlimited-exposure", "insurance-gaps", "negotiation"],
+      "ambiguityHandling": "Return all identified carve-outs with their specific language and evidence.",
+      "userAction": "Evaluate uncapped exposure for insurance and risk management."
     },
     {
-      "id": "pq-amendments-001",
-      "question": "Have there been amendments, and do they materially change key terms?",
-      "category": "amendments",
-      "priority": 1,
-      "description": "Identifies amendments and their impact on critical provisions",
-      "relatedMasterQuestionIds": [
-        "mq-contractual-009",
-        "mq-contractual-010",
-        "mq-amendment-001"
-      ],
-      "requiredEvidence": [
-        "All amendments",
-        "Original terms",
-        "Amended terms",
-        "Amendment effective dates"
-      ],
-      "possibleEvidenceSources": [
-        "uploaded-documents"
-      ],
-      "determinationType": "comparison"
+      "id": "P072",
+      "question": "Which liabilities are expressly uncapped?",
+      "category": "H. LIABILITY",
+      "priority": 72,
+      "description": "Identify liabilities stated to be unlimited (no cap applies).",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["uncapped liability language", "unlimited liability provisions", "express uncapped categories"],
+      "possibleEvidenceSources": ["limitation of liability clause", "carve-out provisions", "specific unlimited liability clauses"],
+      "determinationType": "InventoryAnswer",
+      "consequenceCategories": ["unlimited-exposure", "catastrophic-risk"],
+      "ambiguityHandling": "Distinguish between 'excluded from cap' (P071) and 'expressly uncapped' - both may apply.",
+      "userAction": "Prioritize risk mitigation for uncapped liabilities."
     },
     {
-      "id": "pq-amendments-002",
-      "question": "Are all amendments properly executed and in effect?",
-      "category": "amendments",
-      "priority": 2,
-      "description": "Verifies amendment validity: signatures, authority, effective dates",
-      "relatedMasterQuestionIds": [
-        "mq-amendment-002",
-        "mq-amendment-003"
-      ],
-      "requiredEvidence": [
-        "Executed amendments",
-        "Signature pages",
-        "Authorization evidence",
-        "Effective date clauses"
-      ],
-      "possibleEvidenceSources": [
-        "uploaded-documents"
-      ],
-      "determinationType": "validation"
+      "id": "P073",
+      "question": "Are there separate caps for particular liabilities?",
+      "category": "H. LIABILITY",
+      "priority": 73,
+      "description": "Determine if specific liability categories have their own caps (e.g., data breach cap, SLA credit cap, IP cap).",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["specific cap amounts", "applicable liability categories", "cap hierarchy"],
+      "possibleEvidenceSources": ["limitation of liability clause", "data breach provisions", "SLA credit caps", "IP infringement caps", "special liability caps"],
+      "determinationType": "InventoryAnswer",
+      "consequenceCategories": ["granular-risk", "insurance-alignment"],
+      "ambiguityHandling": "Return all specific caps with their categories and relationship to general cap.",
+      "userAction": "Map all liability caps for complete risk picture."
     },
     {
-      "id": "pq-conflicts-001",
-      "question": "Are there direct contradictions between provisions?",
-      "category": "conflicts",
-      "priority": 1,
-      "description": "Identifies provisions that cannot simultaneously be true or given effect",
-      "relatedMasterQuestionIds": [
-        "mq-conflict-001",
-        "mq-conflict-002",
-        "mq-evidence-002"
-      ],
-      "requiredEvidence": [
-        "All contractual provisions",
-        "Cross-document comparison"
-      ],
-      "possibleEvidenceSources": [
-        "uploaded-documents"
-      ],
-      "determinationType": "conflict"
+      "id": "P074",
+      "question": "Are consequential or indirect damages excluded?",
+      "category": "H. LIABILITY",
+      "priority": 74,
+      "description": "Determine if consequential, indirect, incidental, special, or punitive damages are excluded.",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["consequential damages exclusion", "indirect damages exclusion", "damages types excluded", "lost profits exclusion"],
+      "possibleEvidenceSources": ["limitation of liability clause", "damages exclusion provisions", "consequential damages waiver"],
+      "determinationType": "BooleanAnswer",
+      "consequenceCategories": ["damages-recovery", "risk-allocation"],
+      "ambiguityHandling": "If exclusion applies to one party but not the other, return AMBIGUOUS with party attribution.",
+      "userAction": "Assess impact of consequential damages waiver on recoverable losses."
     },
     {
-      "id": "pq-conflicts-002",
-      "question": "Does a later document override or create an exception to an earlier one?",
-      "category": "conflicts",
-      "priority": 1,
-      "description": "Identifies overrides, exceptions, and notwithstanding clauses across documents",
-      "relatedMasterQuestionIds": [
-        "mq-conflict-003",
-        "mq-conflict-004",
-        "mq-precedence-001"
-      ],
-      "requiredEvidence": [
-        "All documents",
-        "Precedence clauses",
-        "Notwithstanding clauses",
-        "Exception language"
-      ],
-      "possibleEvidenceSources": [
-        "uploaded-documents"
-      ],
-      "determinationType": "precedence"
+      "id": "P075",
+      "question": "What other damages exclusions apply?",
+      "category": "H. LIABILITY",
+      "priority": 75,
+      "description": "Identify other damages exclusions (lost data, lost revenue, business interruption, reputational harm, etc.).",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["excluded damages categories", "exclusion language", "scope of exclusions"],
+      "possibleEvidenceSources": ["limitation of liability clause", "damages exclusion provisions", "warranty disclaimers"],
+      "determinationType": "InventoryAnswer",
+      "consequenceCategories": ["recovery-limitation", "risk-acceptance"],
+      "ambiguityHandling": "Return all identified damages exclusions with their specific language.",
+      "userAction": "Evaluate practical impact of damages exclusions on recovery."
     },
     {
-      "id": "pq-assignment-001",
-      "question": "Can either party assign the agreement?",
-      "category": "assignment",
-      "priority": 1,
-      "description": "Identifies assignment rights, restrictions, and consent requirements",
-      "relatedMasterQuestionIds": [
-        "mq-assignment-001",
-        "mq-assignment-002"
-      ],
-      "requiredEvidence": [
-        "Assignment clause",
-        "Change of control provisions",
-        "Consent requirements"
-      ],
-      "possibleEvidenceSources": [
-        "uploaded-documents"
-      ],
-      "determinationType": "boolean"
+      "id": "P076",
+      "question": "Who provides indemnification?",
+      "category": "I. INDEMNIFICATION",
+      "priority": 76,
+      "description": "Identify which party (or parties) has the obligation to indemnify.",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["indemnifying party", "indemnification obligation language", "mutual vs unilateral"],
+      "possibleEvidenceSources": ["indemnification clause", "indemnity provisions", "mutual indemnification", "party-specific indemnities"],
+      "determinationType": "PartyAnswer",
+      "consequenceCategories": ["risk-transfer", "insurance", "claims-handling"],
+      "ambiguityHandling": "If indemnification is mutual but with different triggers, return both parties with their triggers.",
+      "userAction": "Map indemnification obligations for claims management."
     },
     {
-      "id": "pq-assignment-002",
-      "question": "Does a change of control trigger assignment restrictions?",
-      "category": "assignment",
-      "priority": 1,
-      "description": "Determines if change of control is treated as an assignment requiring consent",
-      "relatedMasterQuestionIds": [
-        "mq-assignment-003",
-        "mq-assignment-004"
-      ],
-      "requiredEvidence": [
-        "Change of control clause",
-        "Assignment clause",
-        "Definition of assignment"
-      ],
-      "possibleEvidenceSources": [
-        "uploaded-documents"
-      ],
-      "determinationType": "interpretive"
+      "id": "P077",
+      "question": "Who receives indemnification?",
+      "category": "I. INDEMNIFICATION",
+      "priority": 77,
+      "description": "Identify the indemnified parties (customer, vendor, affiliates, officers, directors, employees).",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["indemnified parties", "affiliate coverage", "related party coverage"],
+      "possibleEvidenceSources": ["indemnification clause", "indemnified party definitions", "affiliate provisions"],
+      "determinationType": "PartyAnswer",
+      "consequenceCategories": ["coverage-scope", "claims-eligibility"],
+      "ambiguityHandling": "If indemnified parties include undefined 'affiliates' or 'representatives', return AMBIGUOUS with the reference.",
+      "userAction": "Confirm indemnified party scope matches organizational structure."
     },
     {
-      "id": "pq-subcontracting-001",
-      "question": "Can the vendor subcontract, and are there flow-down requirements?",
-      "category": "subcontracting",
-      "priority": 1,
-      "description": "Identifies subcontracting rights and flow-down obligations",
-      "relatedMasterQuestionIds": [
-        "mq-subcontracting-001",
-        "mq-subcontracting-002"
-      ],
-      "requiredEvidence": [
-        "Subcontracting clause",
-        "Flow-down requirements",
-        "Approved subcontractor lists"
-      ],
-      "possibleEvidenceSources": [
-        "uploaded-documents"
-      ],
-      "determinationType": "inventory"
+      "id": "P078",
+      "question": "What events trigger indemnification?",
+      "category": "I. INDEMNIFICATION",
+      "priority": 78,
+      "description": "Enumerate specific events triggering indemnification (IP infringement, data breach, breach of agreement, negligence, law violation, etc.).",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["trigger events", "trigger descriptions", "materiality thresholds"],
+      "possibleEvidenceSources": ["indemnification clause", "trigger provisions", "IP indemnity", "data breach indemnity", "general indemnity"],
+      "determinationType": "InventoryAnswer",
+      "consequenceCategories": ["claim-triggers", "monitoring", "insurance-tender"],
+      "ambiguityHandling": "Return all identified triggers with their specific language and evidence.",
+      "userAction": "Establish monitoring for indemnification trigger events."
     },
     {
-      "id": "pq-insurance-001",
-      "question": "What insurance is required, and is evidence of coverage available?",
-      "category": "insurance",
-      "priority": 1,
-      "description": "Identifies required insurance types, limits, and certificates of insurance",
-      "relatedMasterQuestionIds": [
-        "mq-insurance-001",
-        "mq-insurance-002"
-      ],
-      "requiredEvidence": [
-        "Insurance requirements clause",
-        "Certificates of insurance",
-        "Endorsements",
-        "Waivers of subrogation"
-      ],
-      "possibleEvidenceSources": [
-        "uploaded-documents",
-        "vendor-portal"
-      ],
-      "determinationType": "inventory"
+      "id": "P079",
+      "question": "What claims are covered by indemnification?",
+      "category": "I. INDEMNIFICATION",
+      "priority": 79,
+      "description": "Identify the types of claims covered (third-party claims, first-party claims, direct damages, defense costs, settlements, judgments).",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["covered claim types", "first-party vs third-party", "defense costs inclusion", "settlement coverage"],
+      "possibleEvidenceSources": ["indemnification clause", "covered claims definition", "defense cost provisions", "settlement provisions"],
+      "determinationType": "InventoryAnswer",
+      "consequenceCategories": ["claim-scope", "cost-recovery", "insurance-alignment"],
+      "ambiguityHandling": "If 'claims' is undefined, return AMBIGUOUS with the undefined reference.",
+      "userAction": "Align indemnification coverage with insurance policies."
     },
     {
-      "id": "pq-force-majeure-001",
-      "question": "What events constitute force majeure, and what are the consequences?",
-      "category": "forceMajeure",
-      "priority": 1,
-      "description": "Identifies force majeure events, notice requirements, and suspension/termination rights",
-      "relatedMasterQuestionIds": [
-        "mq-force-majeure-001",
-        "mq-force-majeure-002"
-      ],
-      "requiredEvidence": [
-        "Force majeure clause",
-        "Notice requirements",
-        "Termination after force majeure"
-      ],
-      "possibleEvidenceSources": [
-        "uploaded-documents"
-      ],
-      "determinationType": "summary"
+      "id": "P080",
+      "question": "Are intellectual-property claims covered?",
+      "category": "I. INDEMNIFICATION",
+      "priority": 80,
+      "description": "Determine if IP infringement claims (patent, copyright, trademark, trade secret) are specifically indemnified.",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["IP indemnity language", "patent/copyright/trademark coverage", "IP claim scope"],
+      "possibleEvidenceSources": ["indemnification clause", "IP indemnity section", "IP infringement provisions", "technology/IP clause"],
+      "determinationType": "BooleanAnswer",
+      "consequenceCategories": ["IP-risk", "technology-use", "litigation-exposure"],
+      "ambiguityHandling": "If IP indemnity exists but scope unclear (e.g., 'IP rights' without specification), return AMBIGUOUS.",
+      "userAction": "Verify IP indemnity covers relevant IP types for the services."
     },
     {
-      "id": "pq-governing-law-001",
-      "question": "What is the governing law and jurisdiction?",
-      "category": "governingLaw",
-      "priority": 1,
-      "description": "Identifies the chosen governing law and forum for disputes",
-      "relatedMasterQuestionIds": [
-        "mq-governing-law-001",
-        "mq-governing-law-002"
-      ],
-      "requiredEvidence": [
-        "Governing law clause",
-        "Jurisdiction clause",
-        "Venue provisions"
-      ],
-      "possibleEvidenceSources": [
-        "uploaded-documents"
-      ],
-      "determinationType": "legal"
+      "id": "P081",
+      "question": "Are third-party claims covered?",
+      "category": "I. INDEMNIFICATION",
+      "priority": 81,
+      "description": "Determine if indemnification covers claims brought by third parties (vs. first-party claims between the parties).",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["third-party claim language", "claimant definition", "first-party exclusion/inclusion"],
+      "possibleEvidenceSources": ["indemnification clause", "covered claims definition", "third-party claim provisions"],
+      "determinationType": "BooleanAnswer",
+      "consequenceCategories": ["claim-scope", "insurance-tender", "litigation-strategy"],
+      "ambiguityHandling": "If third-party claims covered but first-party ambiguous, return AMBIGUOUS.",
+      "userAction": "Confirm third-party claim coverage aligns with risk profile."
     },
     {
-      "id": "pq-dispute-resolution-001",
-      "question": "What is the dispute resolution mechanism (litigation, arbitration, mediation)?",
-      "category": "disputeResolution",
-      "priority": 1,
-      "description": "Determines the required dispute resolution process",
-      "relatedMasterQuestionIds": [
-        "mq-dispute-resolution-001",
-        "mq-dispute-resolution-002"
-      ],
-      "requiredEvidence": [
-        "Dispute resolution clause",
-        "Arbitration agreement",
-        "Mediation requirements"
-      ],
-      "possibleEvidenceSources": [
-        "uploaded-documents"
-      ],
-      "determinationType": "procedure"
+      "id": "P082",
+      "question": "What indemnification procedure applies?",
+      "category": "I. INDEMNIFICATION",
+      "priority": 82,
+      "description": "Identify the procedural requirements for indemnification claims (notice, tender, cooperation, documentation).",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["notice requirements", "tender procedures", "cooperation obligations", "documentation requirements", "timelines"],
+      "possibleEvidenceSources": ["indemnification clause", "indemnification procedure section", "notice provisions", "cooperation clause"],
+      "determinationType": "DescriptionAnswer",
+      "consequenceCategories": ["claims-compliance", "procedural-defaults", "insurance-notice"],
+      "ambiguityHandling": "Return all procedural steps with their timing and conditions.",
+      "userAction": "Document indemnification claim procedures for compliance."
     },
     {
-      "id": "pq-audit-rights-001",
-      "question": "What audit rights exist, and have audits been performed?",
-      "category": "auditRights",
-      "priority": 1,
-      "description": "Identifies audit scope, frequency, and any audit reports or findings",
-      "relatedMasterQuestionIds": [
-        "mq-audit-rights-001",
-        "mq-audit-rights-002"
-      ],
-      "requiredEvidence": [
-        "Audit rights clause",
-        "Audit reports",
-        "SOC reports",
-        "Compliance certifications"
-      ],
-      "possibleEvidenceSources": [
-        "uploaded-documents",
-        "vendor-portal"
-      ],
-      "determinationType": "inventory"
+      "id": "P083",
+      "question": "Who controls the defense?",
+      "category": "I. INDEMNIFICATION",
+      "priority": 83,
+      "description": "Determine which party controls defense of indemnified claims (indemnitor, indemnitee, joint, insurance carrier).",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["defense control language", "control rights", "consultation rights", "insurer role"],
+      "possibleEvidenceSources": ["indemnification clause", "defense control provisions", "tender of defense", "insurance provisions"],
+      "determinationType": "DescriptionAnswer",
+      "consequenceCategories": ["litigation-strategy", "cost-control", "settlement-authority"],
+      "ambiguityHandling": "If control differs by claim type or party, return all with attribution.",
+      "userAction": "Coordinate defense control with insurance carriers."
     },
     {
-      "id": "pq-transition-001",
-      "question": "What transition/exit assistance is required upon termination/expiration?",
-      "category": "transition",
-      "priority": 1,
-      "description": "Identifies transition obligations, data return, and wind-down commitments",
-      "relatedMasterQuestionIds": [
-        "mq-transition-001",
-        "mq-transition-002",
-        "mq-data-return-001"
-      ],
-      "requiredEvidence": [
-        "Transition clause",
-        "Exit assistance provisions",
-        "Data return/deletion clauses",
-        "Wind-down schedule"
-      ],
-      "possibleEvidenceSources": [
-        "uploaded-documents"
-      ],
-      "determinationType": "summary"
+      "id": "P084",
+      "question": "What settlement restrictions apply?",
+      "category": "I. INDEMNIFICATION",
+      "priority": 84,
+      "description": "Identify restrictions on settlement of indemnified claims (consent required, no admission of liability, no injunctive relief without consent).",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["settlement consent requirements", "admission restrictions", "injunctive relief restrictions", "settlement approval process"],
+      "possibleEvidenceSources": ["indemnification clause", "settlement provisions", "consent requirements", "defense control provisions"],
+      "determinationType": "InventoryAnswer",
+      "consequenceCategories": ["settlement-flexibility", "litigation-strategy", "reputation"],
+      "ambiguityHandling": "Return all identified settlement restrictions with their conditions.",
+      "userAction": "Align settlement authority with organizational approval matrices."
     },
     {
-      "id": "pq-warranties-001",
-      "question": "What warranties and representations are made by each party?",
-      "category": "warranties",
-      "priority": 1,
-      "description": "Identifies express warranties, representations, and disclaimers",
-      "relatedMasterQuestionIds": [
-        "mq-warranties-001",
-        "mq-warranties-002"
-      ],
-      "requiredEvidence": [
-        "Warranties clause",
-        "Representations clause",
-        "Disclaimer of warranties",
-        "SLA warranties"
-      ],
-      "possibleEvidenceSources": [
-        "uploaded-documents"
-      ],
-      "determinationType": "inventory"
+      "id": "P085",
+      "question": "What indemnification limitations or carve-outs apply?",
+      "category": "I. INDEMNIFICATION",
+      "priority": 85,
+      "description": "Identify limitations on indemnification (caps, exclusions, materiality thresholds, knowledge qualifiers, comparative fault).",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["indemnification caps", "exclusions", "materiality qualifiers", "knowledge qualifiers", "comparative fault"],
+      "possibleEvidenceSources": ["indemnification clause", "limitation provisions", "carve-outs", "knowledge definitions", "comparative negligence"],
+      "determinationType": "InventoryAnswer",
+      "consequenceCategories": ["recovery-limitation", "claim-viability"],
+      "ambiguityHandling": "Return all limitations with their specific language and scope.",
+      "userAction": "Assess practical recoverability under indemnification."
     },
     {
-      "id": "pq-data-return-001",
-      "question": "What data return and deletion obligations exist on exit?",
-      "category": "dataReturn",
-      "priority": 1,
-      "description": "Identifies data return format, timeline, and deletion/certification requirements",
-      "relatedMasterQuestionIds": [
-        "mq-data-return-001",
-        "mq-data-deletion-001"
-      ],
-      "requiredEvidence": [
-        "Data return clause",
-        "Data deletion clause",
-        "DPA provisions",
-        "Transition obligations"
-      ],
-      "possibleEvidenceSources": [
-        "uploaded-documents"
-      ],
-      "determinationType": "summary"
+      "id": "P086",
+      "question": "Does indemnification survive termination?",
+      "category": "I. INDEMNIFICATION",
+      "priority": 86,
+      "description": "Determine if indemnification obligations survive termination or expiration of the agreement.",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["survival language", "survival duration", "specific indemnity survival"],
+      "possibleEvidenceSources": ["indemnification clause", "survival clause", "general provisions", "termination consequences"],
+      "determinationType": "BooleanAnswer",
+      "consequenceCategories": ["post-termination-liability", "long-tail-risk"],
+      "ambiguityHandling": "If survival clause is general, return AMBIGUOUS with the general language.",
+      "userAction": "Confirm post-termination indemnification exposure period."
     },
     {
-      "id": "pq-exclusivity-001",
-      "question": "Are there exclusivity or material commitment restrictions?",
-      "category": "exclusivity",
-      "priority": 1,
-      "description": "Identifies exclusivity, non-compete, or material commitment restrictions",
-      "relatedMasterQuestionIds": [
-        "mq-exclusivity-001",
-        "mq-exclusivity-002"
-      ],
-      "requiredEvidence": [
-        "Exclusivity clause",
-        "Non-compete clause",
-        "Material commitment provisions",
-        "Territory restrictions"
-      ],
-      "possibleEvidenceSources": [
-        "uploaded-documents"
-      ],
-      "determinationType": "inventory"
+      "id": "P087",
+      "question": "What insurance policies are required?",
+      "category": "J. INSURANCE",
+      "priority": 87,
+      "description": "Identify required insurance types (general liability, professional liability, cyber, workers' comp, auto, umbrella).",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["policy types", "required coverage descriptions", "policy specifications"],
+      "possibleEvidenceSources": ["insurance clause", "insurance exhibit", "insurance requirements schedule", "certificate of insurance requirements"],
+      "determinationType": "InventoryAnswer",
+      "consequenceCategories": ["compliance", "cost", "risk-transfer"],
+      "ambiguityHandling": "If insurance types referenced by category only (e.g., 'standard commercial insurance'), return AMBIGUOUS.",
+      "userAction": "Verify current insurance program meets contractual requirements."
+    },
+    {
+      "id": "P088",
+      "question": "What coverage limits are required?",
+      "category": "J. INSURANCE",
+      "priority": 88,
+      "description": "Quantify required coverage limits for each required policy type.",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["limit amounts", "per-occurrence vs aggregate", "policy-specific limits", "umbrella/excess requirements"],
+      "possibleEvidenceSources": ["insurance clause", "insurance exhibit", "insurance requirements schedule", "certificate of insurance requirements"],
+      "determinationType": "MonetaryAnswer",
+      "consequenceCategories": ["insurance-cost", "coverage-adequacy", "compliance"],
+      "ambiguityHandling": "If limits differ by policy type, return all with policy attribution.",
+      "userAction": "Align insurance program limits with contractual requirements."
+    },
+    {
+      "id": "P089",
+      "question": "Who must maintain the insurance?",
+      "category": "J. INSURANCE",
+      "priority": 89,
+      "description": "Determine which party (or parties) must carry the required insurance.",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["insured party", "policy holder", "named insured requirements"],
+      "possibleEvidenceSources": ["insurance clause", "insurance requirements", "certificate of insurance provisions"],
+      "determinationType": "PartyAnswer",
+      "consequenceCategories": ["cost-allocation", "compliance", "certificate-management"],
+      "ambiguityHandling": "If different policies required from different parties, return all with policy attribution.",
+      "userAction": "Assign insurance procurement responsibility."
+    },
+    {
+      "id": "P090",
+      "question": "Is the other party required to be an additional insured?",
+      "category": "J. INSURANCE",
+      "priority": 90,
+      "description": "Determine if the counterparty must be named as additional insured on required policies.",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["additional insured requirement", "which policies", "endorsement type", "scope of additional insured status"],
+      "possibleEvidenceSources": ["insurance clause", "additional insured provisions", "certificate of insurance requirements", "endorsement requirements"],
+      "determinationType": "BooleanAnswer",
+      "consequenceCategories": ["coverage-extension", "claims-access", "premium-impact"],
+      "ambiguityHandling": "If additional insured required on some policies but not others, return AMBIGUOUS with policy attribution.",
+      "userAction": "Request additional insured endorsements from insurer."
+    },
+    {
+      "id": "P091",
+      "question": "Is waiver of subrogation required?",
+      "category": "J. INSURANCE",
+      "priority": 91,
+      "description": "Determine if waiver of subrogation in favor of the other party is required.",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["waiver of subrogation language", "applicable policies", "mutual vs unilateral"],
+      "possibleEvidenceSources": ["insurance clause", "waiver of subrogation provisions", "insurance requirements", "certificate of insurance requirements"],
+      "determinationType": "BooleanAnswer",
+      "consequenceCategories": ["insurer-rights", "recovery-limitation", "premium-impact"],
+      "ambiguityHandling": "If waiver required but policies not specified, return AMBIGUOUS.",
+      "userAction": "Obtain waiver of subrogation endorsements if required."
+    },
+    {
+      "id": "P092",
+      "question": "Is evidence of insurance required?",
+      "category": "J. INSURANCE",
+      "priority": 92,
+      "description": "Determine if certificates of insurance, policy copies, or other evidence must be provided.",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["evidence requirement", "certificate of insurance", "policy copies", "renewal certificates"],
+      "possibleEvidenceSources": ["insurance clause", "evidence of insurance provisions", "certificate requirements", "compliance reporting"],
+      "determinationType": "BooleanAnswer",
+      "consequenceCategories": ["compliance", "administrative", "tracking"],
+      "ambiguityHandling": "If evidence required but format/timing unspecified, return AMBIGUOUS.",
+      "userAction": "Establish certificate tracking and renewal process."
+    },
+    {
+      "id": "P093",
+      "question": "When must evidence of insurance be provided?",
+      "category": "J. INSURANCE",
+      "priority": 93,
+      "description": "Determine deadlines for providing insurance evidence (execution, effective date, annually, upon renewal, upon request).",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["evidence deadlines", "initial delivery", "renewal delivery", "request-based delivery"],
+      "possibleEvidenceSources": ["insurance clause", "evidence of insurance provisions", "certificate requirements", "compliance timelines"],
+      "determinationType": "DescriptionAnswer",
+      "consequenceCategories": ["compliance-deadlines", "administrative-tracking"],
+      "ambiguityHandling": "If deadlines differ by evidence type, return all with type attribution.",
+      "userAction": "Calendar insurance evidence delivery deadlines."
+    },
+    {
+      "id": "P094",
+      "question": "Who owns pre-existing intellectual property?",
+      "category": "K. INTELLECTUAL PROPERTY",
+      "priority": 94,
+      "description": "Determine ownership of each party's pre-existing/background IP brought to the agreement.",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["background IP ownership", "pre-existing IP definitions", "ownership reservations"],
+      "possibleEvidenceSources": ["IP ownership clause", "background IP definitions", "IP reservations", "definitions section"],
+      "determinationType": "IPOwnershipAnswer",
+      "consequenceCategories": ["IP-ownership", "license-scope", "exit-rights"],
+      "ambiguityHandling": "If background IP not clearly defined, return AMBIGUOUS.",
+      "userAction": "Document background IP for each party."
+    },
+    {
+      "id": "P095",
+      "question": "Who owns intellectual property created under the agreement?",
+      "category": "K. INTELLECTUAL PROPERTY",
+      "priority": 95,
+      "description": "Determine ownership of IP created, developed, or resulting from the agreement (work product, deliverables, improvements).",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["created IP ownership", "work product ownership", "deliverables ownership", "assignment provisions"],
+      "possibleEvidenceSources": ["IP ownership clause", "work product clause", "deliverables ownership", "assignment of inventions", "IP assignment"],
+      "determinationType": "IPOwnershipAnswer",
+      "consequenceCategories": ["IP-ownership", "commercialization", "exit-rights"],
+      "ambiguityHandling": "If ownership differs by IP type or service, return all with IP type attribution.",
+      "userAction": "Confirm IP ownership aligns with business requirements."
+    },
+    {
+      "id": "P096",
+      "question": "What intellectual-property rights are licensed?",
+      "category": "K. INTELLECTUAL PROPERTY",
+      "priority": 96,
+      "description": "Identify the IP rights granted under the agreement (patent, copyright, trademark, trade secret, know-how).",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["licensed IP types", "rights granted", "IP subject matter"],
+      "possibleEvidenceSources": ["IP license clause", "grant of rights", "license scope", "technology license", "SaaS license"],
+      "determinationType": "IPLicenseAnswer",
+      "consequenceCategories": ["usage-rights", "compliance", "enforcement"],
+      "ambiguityHandling": "If license grant is broad ('all IP rights') without specification, return AMBIGUOUS.",
+      "userAction": "Verify license scope covers intended use cases."
+    },
+    {
+      "id": "P097",
+      "question": "Who receives the license?",
+      "category": "K. INTELLECTUAL PROPERTY",
+      "priority": 97,
+      "description": "Identify the licensee (customer, affiliates, users, third parties).",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["licensee identification", "affiliate coverage", "user coverage", "third-party access"],
+      "possibleEvidenceSources": ["IP license clause", "licensee definition", "affiliate license provisions", "authorized users"],
+      "determinationType": "PartyAnswer",
+      "consequenceCategories": ["usage-scope", "compliance", "audit"],
+      "ambiguityHandling": "If license extends to undefined 'affiliates' or 'users', return AMBIGUOUS with the reference.",
+      "userAction": "Map licensee scope to organizational structure."
+    },
+    {
+      "id": "P098",
+      "question": "What is the scope of the license?",
+      "category": "K. INTELLECTUAL PROPERTY",
+      "priority": 98,
+      "description": "Determine license scope: exclusive/non-exclusive/sole, territory, field of use, permitted uses (use, reproduce, modify, distribute, sublicense).",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["exclusivity", "territory", "field of use", "permitted uses", "sublicense rights", "restrictions"],
+      "possibleEvidenceSources": ["IP license clause", "grant of rights", "license scope", "territory clause", "field of use clause", "sublicense provisions"],
+      "determinationType": "IPLicenseAnswer",
+      "consequenceCategories": ["usage-rights", "geographic-limits", "business-model", "sublicensing"],
+      "ambiguityHandling": "Return all scope parameters with their specific language.",
+      "userAction": "Verify license scope supports intended business use."
+    },
+    {
+      "id": "P099",
+      "question": "What restrictions apply to the licensed IP?",
+      "category": "K. INTELLECTUAL PROPERTY",
+      "priority": 99,
+      "description": "Identify restrictions on licensed IP use (no reverse engineering, no modification, no competitive use, no sublicensing, geographic limits).",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["restriction descriptions", "prohibited uses", "technical restrictions", "contractual restrictions"],
+      "possibleEvidenceSources": ["IP license clause", "license restrictions", "use restrictions", "prohibited acts", "compliance requirements"],
+      "determinationType": "InventoryAnswer",
+      "consequenceCategories": ["compliance", "usage-limits", "audit-risk"],
+      "ambiguityHandling": "Return all identified restrictions with their specific language.",
+      "userAction": "Implement usage controls for license restrictions."
+    },
+    {
+      "id": "P100",
+      "question": "What happens to intellectual-property rights after termination?",
+      "category": "K. INTELLECTUAL PROPERTY",
+      "priority": 100,
+      "description": "Determine post-termination IP rights: license termination/survival, data return, IP assignment, continued use rights.",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["post-termination license rights", "license survival", "data return", "IP transition", "wind-down rights"],
+      "possibleEvidenceSources": ["IP license clause", "termination consequences", "effect of termination", "survival clause", "data return provisions"],
+      "determinationType": "DescriptionAnswer",
+      "consequenceCategories": ["business-continuity", "transition", "IP-access"],
+      "ambiguityHandling": "If post-termination rights differ by IP type or termination type, return all with attribution.",
+      "userAction": "Plan IP transition for termination scenarios."
+    },
+    {
+      "id": "P101",
+      "question": "What information is treated as confidential?",
+      "category": "L. CONFIDENTIALITY",
+      "priority": 101,
+      "description": "Define the scope of confidential information (definitions, categories, markings, oral information).",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["confidential information definition", "categories", "marking requirements", "oral information treatment", "exclusions"],
+      "possibleEvidenceSources": ["confidentiality clause", "confidential information definition", "NDA provisions", "data protection addendum"],
+      "determinationType": "ConfidentialityAnswer",
+      "consequenceCategories": ["information-handling", "disclosure-controls", "compliance"],
+      "ambiguityHandling": "If definition is broad ('all non-public information') without categories, return AMBIGUOUS.",
+      "userAction": "Classify information handling per confidential definition."
+    },
+    {
+      "id": "P102",
+      "question": "What confidentiality obligations apply?",
+      "category": "L. CONFIDENTIALITY",
+      "priority": 102,
+      "description": "Identify obligations: non-disclosure, non-use, protection standards, access restrictions, return/destruction.",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["obligation descriptions", "protection standards", "access controls", "use restrictions", "disclosure permissions"],
+      "possibleEvidenceSources": ["confidentiality clause", "non-disclosure obligations", "protection standards", "permitted disclosures", "access restrictions"],
+      "determinationType": "ConfidentialityAnswer",
+      "consequenceCategories": ["compliance", "information-security", "breach-risk"],
+      "ambiguityHandling": "Return all identified obligations with their evidence.",
+      "userAction": "Implement confidentiality controls per obligations."
+    },
+    {
+      "id": "P103",
+      "question": "What confidentiality exceptions apply?",
+      "category": "L. CONFIDENTIALITY",
+      "priority": 103,
+      "description": "Identify exceptions to confidentiality (public domain, independent development, rightful receipt, legal compulsion, regulatory).",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["exception categories", "exception conditions", "notice requirements for compelled disclosure"],
+      "possibleEvidenceSources": ["confidentiality clause", "exceptions to confidentiality", "permitted disclosures", "legal compulsion provisions"],
+      "determinationType": "InventoryAnswer",
+      "consequenceCategories": ["disclosure-permissions", "compliance", "legal-process"],
+      "ambiguityHandling": "Return all identified exceptions with their conditions.",
+      "userAction": "Document exceptions for disclosure decision-making."
+    },
+    {
+      "id": "P104",
+      "question": "How long do confidentiality obligations last?",
+      "category": "L. CONFIDENTIALITY",
+      "priority": 104,
+      "description": "Determine the duration of confidentiality obligations (perpetual, years after termination, years after disclosure).",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["duration period", "duration trigger", "perpetual language", "different durations by info type"],
+      "possibleEvidenceSources": ["confidentiality clause", "duration provisions", "survival clause", "termination consequences"],
+      "determinationType": "PeriodAnswer",
+      "consequenceCategories": ["long-term-compliance", "information-lifecycle", "data-retention"],
+      "ambiguityHandling": "If duration differs by information type, return all with type attribution.",
+      "userAction": "Align data retention policies with confidentiality durations."
+    },
+    {
+      "id": "P105",
+      "question": "What happens to confidential information after termination?",
+      "category": "L. CONFIDENTIALITY",
+      "priority": 105,
+      "description": "Determine return/destruction obligations, certification requirements, and retention permissions post-termination.",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["return/destruction requirements", "certification", "retention permissions", "format requirements", "timelines"],
+      "possibleEvidenceSources": ["confidentiality clause", "effect of termination", "data return clause", "destruction certification", "retention provisions"],
+      "determinationType": "ConfidentialityAnswer",
+      "consequenceCategories": ["termination-compliance", "data-management", "certification"],
+      "ambiguityHandling": "If return/destruction obligations differ by information type, return all with type attribution.",
+      "userAction": "Execute return/destruction process per contractual requirements."
+    },
+    {
+      "id": "P106",
+      "question": "Does the agreement contain data-protection or privacy obligations?",
+      "category": "M. DATA PRIVACY AND SECURITY",
+      "priority": 106,
+      "description": "Boolean: does the agreement include data protection, privacy, or personal data processing obligations?",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["privacy obligations", "data processing terms", "DPA reference", "GDPR/CCPA references", "personal data references"],
+      "possibleEvidenceSources": ["data protection clause", "privacy addendum", "DPA", "data processing agreement", "compliance clause", "security exhibits"],
+      "determinationType": "DataPrivacyAnswer",
+      "consequenceCategories": ["regulatory-compliance", "data-subject-rights", "breach-liability"],
+      "ambiguityHandling": "If privacy referenced but no specific obligations, return AMBIGUOUS.",
+      "userAction": "Engage privacy team if personal data processing involved."
+    },
+    {
+      "id": "P107",
+      "question": "What categories of personal or regulated data may be processed?",
+      "category": "M. DATA PRIVACY AND SECURITY",
+      "priority": 107,
+      "description": "Identify categories of personal data, sensitive data, or regulated data covered (PII, PHI, financial, children's data, biometric, etc.).",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["data categories", "data types", "sensitivity classifications", "regulatory categories"],
+      "possibleEvidenceSources": ["DPA", "data processing agreement", "privacy addendum", "data categories exhibit", "security exhibit", "data inventory"],
+      "determinationType": "DataPrivacyAnswer",
+      "consequenceCategories": ["regulatory-scope", "security-requirements", "breach-notification"],
+      "ambiguityHandling": "If data categories referenced but not enumerated, return AMBIGUOUS.",
+      "userAction": "Map data flows for identified categories."
+    },
+    {
+      "id": "P108",
+      "question": "Who determines the purposes and means of processing?",
+      "category": "M. DATA PRIVACY AND SECURITY",
+      "priority": 108,
+      "description": "Identify controller/processor roles for each party (controller, processor, joint controller, sub-processor).",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["controller identification", "processor identification", "role definitions", "purposes/means allocation"],
+      "possibleEvidenceSources": ["DPA", "data processing agreement", "privacy addendum", "controller/processor definitions", "role allocation clause"],
+      "determinationType": "RoleAnswer",
+      "consequenceCategories": ["regulatory-obligations", "liability-allocation", "data-subject-rights"],
+      "ambiguityHandling": "If roles are ambiguous or shift by activity, return AMBIGUOUS with details.",
+      "userAction": "Confirm role assignment matches actual data flows."
+    },
+    {
+      "id": "P109",
+      "question": "What security obligations apply?",
+      "category": "M. DATA PRIVACY AND SECURITY",
+      "priority": 109,
+      "description": "Identify security requirements: encryption, access controls, certifications, standards (ISO 27001, SOC 2), incident response.",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["security standards", "encryption requirements", "access controls", "certifications", "audit rights", "incident response"],
+      "possibleEvidenceSources": ["security clause", "security exhibit", "DPA security provisions", "SOC 2/ISO requirements", "incident response plan"],
+      "determinationType": "InventoryAnswer",
+      "consequenceCategories": ["security-compliance", "audit", "breach-readiness"],
+      "ambiguityHandling": "If security standards referenced by name only (e.g., 'industry standard'), return AMBIGUOUS.",
+      "userAction": "Validate security program against contractual requirements."
+    },
+    {
+      "id": "P110",
+      "question": "What breach-notification requirements apply?",
+      "category": "M. DATA PRIVACY AND SECURITY",
+      "priority": 110,
+      "description": "Determine data breach notification obligations: timing, content, recipients, regulatory notifications.",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["notification timeline", "notification content", "notification recipients", "regulatory notification", "cooperation obligations"],
+      "possibleEvidenceSources": ["DPA", "data breach clause", "security incident provisions", "breach notification requirements", "regulatory compliance clause"],
+      "determinationType": "DataPrivacyAnswer",
+      "consequenceCategories": ["incident-response", "regulatory-compliance", "reputation"],
+      "ambiguityHandling": "If notification timing references 'without undue delay' or legal requirement without specifics, return AMBIGUOUS.",
+      "userAction": "Align incident response plan with contractual notification timelines."
+    },
+    {
+      "id": "P111",
+      "question": "What subprocessor restrictions apply?",
+      "category": "M. DATA PRIVACY AND SECURITY",
+      "priority": 111,
+      "description": "Identify restrictions on subprocessors: consent requirements, approved lists, flow-down obligations, substitution rights.",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["subprocessor consent", "approved subprocessor list", "flow-down requirements", "notification of changes", "objection rights"],
+      "possibleEvidenceSources": ["DPA", "subprocessor clause", "approved subprocessors exhibit", "flow-down provisions", "consent mechanisms"],
+      "determinationType": "DataPrivacyAnswer",
+      "consequenceCategories": ["vendor-management", "supply-chain-risk", "compliance"],
+      "ambiguityHandling": "If subprocessor provisions reference 'written consent' without process, return AMBIGUOUS.",
+      "userAction": "Establish subprocessor approval and monitoring process."
+    },
+    {
+      "id": "P112",
+      "question": "What data-subject rights or assistance obligations apply?",
+      "category": "M. DATA PRIVACY AND SECURITY",
+      "priority": 112,
+      "description": "Identify obligations to assist with data subject requests (access, rectification, erasure, portability, objection, restriction).",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["data subject rights assistance", "request handling", "response timelines", "cooperation scope", "cost allocation"],
+      "possibleEvidenceSources": ["DPA", "data subject rights clause", "assistance obligations", "cooperation provisions", "regulatory compliance"],
+      "determinationType": "DataPrivacyAnswer",
+      "consequenceCategories": ["operational-process", "compliance", "resource-planning"],
+      "ambiguityHandling": "If assistance obligations referenced generally, return AMBIGUOUS with the reference.",
+      "userAction": "Build data subject request fulfillment process."
+    },
+    {
+      "id": "P113",
+      "question": "What data-processing agreement or privacy addendum governs processing?",
+      "category": "M. DATA PRIVACY AND SECURITY",
+      "priority": 113,
+      "description": "Identify the governing DPA, privacy addendum, or data processing terms (incorporated exhibit, standalone DPA, standard contractual clauses).",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["DPA reference", "addendum reference", "SCC incorporation", "governing privacy terms", "version/date"],
+      "possibleEvidenceSources": ["DPA exhibit", "privacy addendum", "incorporation by reference", "data processing terms section", "compliance exhibit"],
+      "determinationType": "StatusAnswer",
+      "consequenceCategories": ["governing-terms", "version-control", "amendment-tracking"],
+      "ambiguityHandling": "If multiple DPAs or versions referenced, return CONFLICTED with all references.",
+      "userAction": "Maintain current version of governing DPA for compliance."
+    },
+    {
+      "id": "P114",
+      "question": "Can the customer assign the agreement?",
+      "category": "N. ASSIGNMENT",
+      "priority": 114,
+      "description": "Determine if the customer may assign the agreement (with/without consent, to affiliates, in M&A).",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["customer assignment right", "consent requirements", "affiliate assignment", "M&A assignment", "notice requirements"],
+      "possibleEvidenceSources": ["assignment clause", "change of control provisions", "affiliate assignment", "general provisions"],
+      "determinationType": "AssignmentAnswer",
+      "consequenceCategories": ["M&A-flexibility", "restructuring", "novation"],
+      "ambiguityHandling": "If assignment right exists but conditions unclear, return AMBIGUOUS.",
+      "userAction": "Assess assignment flexibility for corporate transactions."
+    },
+    {
+      "id": "P115",
+      "question": "Can the vendor assign the agreement?",
+      "category": "N. ASSIGNMENT",
+      "priority": 115,
+      "description": "Determine if the vendor may assign the agreement (with/without consent, to affiliates, in M&A).",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["vendor assignment right", "consent requirements", "affiliate assignment", "M&A assignment", "notice requirements"],
+      "possibleEvidenceSources": ["assignment clause", "change of control provisions", "affiliate assignment", "general provisions"],
+      "determinationType": "AssignmentAnswer",
+      "consequenceCategories": ["vendor-stability", "service-continuity", "M&A-risk"],
+      "ambiguityHandling": "If vendor assignment right exists but conditions unclear, return AMBIGUOUS.",
+      "userAction": "Evaluate vendor assignment risk to service continuity."
+    },
+    {
+      "id": "P116",
+      "question": "Is consent required for assignment?",
+      "category": "N. ASSIGNMENT",
+      "priority": 116,
+      "description": "Determine if assignment requires the other party's consent (and whether consent cannot be unreasonably withheld).",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["consent requirement", "unreasonable withholding prohibition", "deemed consent provisions", "consent timeline"],
+      "possibleEvidenceSources": ["assignment clause", "consent provisions", "unreasonable withholding", "deemed consent", "notice requirements"],
+      "determinationType": "AssignmentAnswer",
+      "consequenceCategories": ["assignment-process", "negotiation-leverage", "timeline"],
+      "ambiguityHandling": "If consent standard undefined ('reasonable consent'), return AMBIGUOUS.",
+      "userAction": "Plan assignment consent process and timeline."
+    },
+    {
+      "id": "P117",
+      "question": "What exceptions permit assignment without consent?",
+      "category": "N. ASSIGNMENT",
+      "priority": 117,
+      "description": "Identify exceptions to consent requirement (affiliates, M&A, reorganization, secured lenders, IPO).",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["exception categories", "affiliate definition", "M&A scope", "reorganization types", "lender carve-outs"],
+      "possibleEvidenceSources": ["assignment clause", "exceptions to consent", "affiliate assignment", "change of control", "permitted transfers"],
+      "determinationType": "InventoryAnswer",
+      "consequenceCategories": ["M&A-flexibility", "financing", "restructuring"],
+      "ambiguityHandling": "Return all identified exceptions with their conditions and definitions.",
+      "userAction": "Map consent-free assignment paths for transaction planning."
+    },
+    {
+      "id": "P118",
+      "question": "Does change of control trigger assignment restrictions?",
+      "category": "N. ASSIGNMENT",
+      "priority": 118,
+      "description": "Determine if change of control is treated as an assignment requiring consent or triggering termination rights.",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["change of control definition", "assignment trigger", "consent requirement", "termination right", "notice requirements"],
+      "possibleEvidenceSources": ["assignment clause", "change of control clause", "termination provisions", "assignment definitions"],
+      "determinationType": "AssignmentAnswer",
+      "consequenceCategories": ["M&A-trigger", "termination-risk", "consent-process"],
+      "ambiguityHandling": "If change of control definition ambiguous, return AMBIGUOUS with the definition.",
+      "userAction": "Coordinate M&A approvals with assignment/change of control provisions."
+    },
+    {
+      "id": "P119",
+      "question": "Can the vendor subcontract its obligations?",
+      "category": "O. SUBCONTRACTING",
+      "priority": 119,
+      "description": "Determine if the vendor may subcontract performance of its obligations.",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["subcontracting right", "scope of subcontracting", "consent requirements", "prohibited subcontracting"],
+      "possibleEvidenceSources": ["subcontracting clause", "vendor obligations", "subcontracting provisions", "flow-down requirements"],
+      "determinationType": "SubcontractingAnswer",
+      "consequenceCategories": ["vendor-management", "supply-chain-risk", "performance-accountability"],
+      "ambiguityHandling": "If subcontracting permitted but scope undefined, return AMBIGUOUS.",
+      "userAction": "Assess subcontractor risk to service quality and compliance."
+    },
+    {
+      "id": "P120",
+      "question": "Is customer consent required for subcontracting?",
+      "category": "O. SUBCONTRACTING",
+      "priority": 120,
+      "description": "Determine if vendor subcontracting requires customer consent (prior, subsequent, notification only).",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["consent requirement", "consent standard", "notification vs consent", "deemed consent", "objection rights"],
+      "possibleEvidenceSources": ["subcontracting clause", "consent provisions", "notification requirements", "customer approval rights"],
+      "determinationType": "SubcontractingAnswer",
+      "consequenceCategories": ["vendor-control", "approval-process", "timeline"],
+      "ambiguityHandling": "If consent standard undefined, return AMBIGUOUS.",
+      "userAction": "Establish subcontractor approval process if consent required."
+    },
+    {
+      "id": "P121",
+      "question": "What obligations must be flowed down to subcontractors?",
+      "category": "O. SUBCONTRACTING",
+      "priority": 121,
+      "description": "Identify which contractual obligations must be imposed on subcontractors (confidentiality, data protection, security, IP, liability).",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["flow-down obligations", "subcontractor agreement requirements", "mandatory terms", "compliance certifications"],
+      "possibleEvidenceSources": ["subcontracting clause", "flow-down provisions", "subcontractor agreement requirements", "data processing addendum", "security requirements"],
+      "determinationType": "InventoryAnswer",
+      "consequenceCategories": ["compliance-extension", "vendor-management", "liability-chain"],
+      "ambiguityHandling": "If flow-down is general ('applicable terms') without specification, return AMBIGUOUS.",
+      "userAction": "Verify subcontractor agreements include required flow-down terms."
+    },
+    {
+      "id": "P122",
+      "question": "Does the vendor remain responsible for subcontractors?",
+      "category": "O. SUBCONTRACTING",
+      "priority": 122,
+      "description": "Determine if vendor retains full liability for subcontractor acts/omissions (vicarious liability).",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["vendor responsibility language", "vicarious liability", "subcontractor acts/omissions", "primary obligation retention"],
+      "possibleEvidenceSources": ["subcontracting clause", "vendor responsibility provisions", "liability for subcontractors", "primary obligation clause"],
+      "determinationType": "SubcontractingAnswer",
+      "consequenceCategories": ["liability-allocation", "vendor-accountability", "risk-concentration"],
+      "ambiguityHandling": "If vendor responsibility qualified or limited, return AMBIGUOUS with the qualification.",
+      "userAction": "Confirm vendor accountability for subcontractor performance."
+    },
+    {
+      "id": "P123",
+      "question": "What events qualify as force majeure?",
+      "category": "P. FORCE MAJEURE",
+      "priority": 123,
+      "description": "Enumerate events defined as force majeure (natural disasters, war, terrorism, pandemics, government acts, labor disputes, internet/power outages).",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["force majeure events list", "event definitions", "catch-all language", "pandemic/epidemic inclusion"],
+      "possibleEvidenceSources": ["force majeure clause", "force majeure definition", "events list", "catch-all provisions", "pandemic provisions"],
+      "determinationType": "ForceMajeureAnswer",
+      "consequenceCategories": ["performance-excuse", "business-continuity", "termination-triggers"],
+      "ambiguityHandling": "If catch-all language used ('events beyond reasonable control'), return AMBIGUOUS with the catch-all.",
+      "userAction": "Assess force majeure coverage for relevant risk scenarios."
+    },
+    {
+      "id": "P124",
+      "question": "What events are expressly excluded from force majeure?",
+      "category": "P. FORCE MAJEURE",
+      "priority": 124,
+      "description": "Identify events expressly excluded from force majeure (financial inability, labor disputes of own employees, foreseeable events, cyber attacks).",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["excluded events", "exclusion language", "financial hardship exclusion", "cyber exclusion"],
+      "possibleEvidenceSources": ["force majeure clause", "exclusions from force majeure", "financial inability provisions", "cyber attack exclusions"],
+      "determinationType": "ForceMajeureAnswer",
+      "consequenceCategories": ["risk-allocation", "performance-guarantees", "cyber-risk"],
+      "ambiguityHandling": "Return all identified exclusions with their specific language.",
+      "userAction": "Evaluate excluded events for residual risk exposure."
+    },
+    {
+      "id": "P125",
+      "question": "What notice is required for force majeure?",
+      "category": "P. FORCE MAJEURE",
+      "priority": 125,
+      "description": "Determine force majeure notice requirements: timing, content, recipient, ongoing updates.",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["notice timing", "notice content", "notice recipient", "ongoing reporting", "consequences of late notice"],
+      "possibleEvidenceSources": ["force majeure clause", "notice provisions", "force majeure notice requirements", "communication protocols"],
+      "determinationType": "PeriodAnswer",
+      "consequenceCategories": ["compliance", "claim-preservation", "communication"],
+      "ambiguityHandling": "If notice timing is 'promptly' or 'as soon as practicable' without specifics, return AMBIGUOUS.",
+      "userAction": "Establish force majeure notification procedures."
+    },
+    {
+      "id": "P126",
+      "question": "What mitigation obligations apply?",
+      "category": "P. FORCE MAJEURE",
+      "priority": 126,
+      "description": "Identify obligations to mitigate force majeure impact (alternative performance, resource allocation, resumption efforts).",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["mitigation obligations", "alternative performance", "best efforts", "resumption timeline", "resource commitments"],
+      "possibleEvidenceSources": ["force majeure clause", "mitigation provisions", "best efforts requirements", "alternative performance", "resumption obligations"],
+      "determinationType": "InventoryAnswer",
+      "consequenceCategories": ["performance-continuity", "cost-allocation", "good-faith"],
+      "ambiguityHandling": "If mitigation is 'commercially reasonable efforts' without specifics, return AMBIGUOUS.",
+      "userAction": "Document mitigation expectations for force majeure scenarios."
+    },
+    {
+      "id": "P127",
+      "question": "What obligations are suspended during force majeure?",
+      "category": "P. FORCE MAJEURE",
+      "priority": 127,
+      "description": "Determine which obligations are suspended (performance only, payment, all obligations) and which continue.",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["suspended obligations", "continuing obligations", "payment suspension", "performance suspension", "non-suspendable obligations"],
+      "possibleEvidenceSources": ["force majeure clause", "suspension provisions", "payment obligations during FM", "non-suspendable obligations"],
+      "determinationType": "ForceMajeureAnswer",
+      "consequenceCategories": ["payment-risk", "service-continuity", "contractual-balance"],
+      "ambiguityHandling": "If suspension scope undefined, return AMBIGUOUS.",
+      "userAction": "Model cash flow and service impact during force majeure."
+    },
+    {
+      "id": "P128",
+      "question": "What happens after prolonged force majeure?",
+      "category": "P. FORCE MAJEURE",
+      "priority": 128,
+      "description": "Determine termination rights, renegotiation obligations, or other consequences after extended force majeure.",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["prolonged FM duration threshold", "termination right", "renegotiation obligation", "party entitled to terminate"],
+      "possibleEvidenceSources": ["force majeure clause", "prolonged force majeure provisions", "termination after FM", "renegotiation provisions"],
+      "determinationType": "ForceMajeureAnswer",
+      "consequenceCategories": ["exit-rights", "renegotiation", "business-continuity"],
+      "ambiguityHandling": "If prolonged FM consequences not specified, return NOT_FOUND.",
+      "userAction": "Plan for extended force majeure scenarios."
+    },
+    {
+      "id": "P129",
+      "question": "What warranties does the vendor provide?",
+      "category": "Q. WARRANTIES",
+      "priority": 129,
+      "description": "Enumerate vendor warranties (performance, compliance, IP non-infringement, security, professional standards, no viruses/malware).",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["warranty descriptions", "warranty scope", "warranty standards", "warranty duration"],
+      "possibleEvidenceSources": ["warranties clause", "vendor warranties", "performance warranties", "IP warranties", "security warranties", "compliance warranties"],
+      "determinationType": "WarrantiesAnswer",
+      "consequenceCategories": ["remedies", "performance-standards", "claim-basis"],
+      "ambiguityHandling": "Return all identified vendor warranties with their specific language and duration.",
+      "userAction": "Track vendor warranty compliance and remedies."
+    },
+    {
+      "id": "P130",
+      "question": "What warranties does the customer provide?",
+      "category": "Q. WARRANTIES",
+      "priority": 130,
+      "description": "Enumerate customer warranties (authority, data rights, compliance, no infringement, payment ability).",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["customer warranty descriptions", "warranty scope", "warranty standards"],
+      "possibleEvidenceSources": ["warranties clause", "customer warranties", "authority warranties", "data warranties", "compliance warranties"],
+      "determinationType": "WarrantiesAnswer",
+      "consequenceCategories": ["customer-exposure", "compliance", "indemnification-triggers"],
+      "ambiguityHandling": "Return all identified customer warranties with their specific language.",
+      "userAction": "Ensure customer can meet warranty commitments."
+    },
+    {
+      "id": "P131",
+      "question": "How long do the warranties last?",
+      "category": "Q. WARRANTIES",
+      "priority": 131,
+      "description": "Determine warranty duration for each warranty (perpetual, term of agreement, specific period, statute of limitations).",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["warranty duration", "duration trigger", "different durations by warranty", "survival"],
+      "possibleEvidenceSources": ["warranties clause", "warranty duration provisions", "survival clause", "limitation periods"],
+      "determinationType": "PeriodAnswer",
+      "consequenceCategories": ["claim-window", "risk-duration", "insurance"],
+      "ambiguityHandling": "If duration differs by warranty type, return all with warranty attribution.",
+      "userAction": "Calendar warranty expiration for claim management."
+    },
+    {
+      "id": "P132",
+      "question": "What warranty disclaimers apply?",
+      "category": "Q. WARRANTIES",
+      "priority": 132,
+      "description": "Identify express warranty disclaimers (no implied warranties, as-is, no fitness for particular purpose, no merchantability).",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["disclaimer language", "implied warranty disclaimers", "as-is provisions", "specific disclaimed warranties"],
+      "possibleEvidenceSources": ["warranties clause", "disclaimer provisions", "implied warranty disclaimers", "as-is clause", "limitation of warranties"],
+      "determinationType": "WarrantiesAnswer",
+      "consequenceCategories": ["remedy-limitation", "risk-acceptance", "implied-warranty-waiver"],
+      "ambiguityHandling": "Return all identified disclaimers with their specific language.",
+      "userAction": "Understand limitation of implied warranty protections."
+    },
+    {
+      "id": "P133",
+      "question": "What remedies apply for breach of warranty?",
+      "category": "Q. WARRANTIES",
+      "priority": 133,
+      "description": "Identify remedies for warranty breach (repair/replace, re-perform, refund, termination, damages, service credits).",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["warranty remedies", "repair/replace", "re-perform", "refund", "termination right", "service credits", "exclusive remedy"],
+      "possibleEvidenceSources": ["warranties clause", "warranty remedies", "remedies clause", "SLA credits", "termination for breach", "exclusive remedy provisions"],
+      "determinationType": "WarrantiesAnswer",
+      "consequenceCategories": ["remedy-hierarchy", "enforcement", "cost-recovery"],
+      "ambiguityHandling": "If remedies differ by warranty type, return all with warranty attribution. If exclusive remedy stated, note it.",
+      "userAction": "Map warranty remedies for breach response planning."
+    },
+    {
+      "id": "P134",
+      "question": "When must data be returned or destroyed?",
+      "category": "R. DATA RETURN / DESTRUCTION",
+      "priority": 134,
+      "description": "Determine trigger events for data return/destruction (termination, expiration, request, completion of services).",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["trigger events", "termination trigger", "expiration trigger", "request trigger", "completion trigger"],
+      "possibleEvidenceSources": ["data return clause", "data destruction clause", "effect of termination", "confidentiality clause", "privacy addendum", "transition provisions"],
+      "determinationType": "DescriptionAnswer",
+      "consequenceCategories": ["termination-compliance", "data-lifecycle", "transition"],
+      "ambiguityHandling": "If triggers differ by data type, return all with data type attribution.",
+      "userAction": "Build data return/destruction trigger matrix."
+    },
+    {
+      "id": "P135",
+      "question": "Who must return or destroy the data?",
+      "category": "R. DATA RETURN / DESTRUCTION",
+      "priority": 135,
+      "description": "Identify which party has the return/destruction obligation (vendor, customer, both).",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["obligated party", "party-specific obligations", "joint obligations"],
+      "possibleEvidenceSources": ["data return clause", "data destruction clause", "party obligations", "termination consequences"],
+      "determinationType": "PartyAnswer",
+      "consequenceCategories": ["operational-responsibility", "cost", "compliance"],
+      "ambiguityHandling": "If obligations differ by data type, return all with data type attribution.",
+      "userAction": "Assign data return/destruction responsibilities."
+    },
+    {
+      "id": "P136",
+      "question": "What data must be returned or destroyed?",
+      "category": "R. DATA RETURN / DESTRUCTION",
+      "priority": 136,
+      "description": "Identify the scope of data subject to return/destruction (customer data, confidential info, all data, copies, backups, derivatives).",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["data scope", "data categories", "copies/backups inclusion", "derivatives inclusion", "exclusions"],
+      "possibleEvidenceSources": ["data return clause", "data destruction clause", "data definitions", "confidential information definition", "backup provisions"],
+      "determinationType": "InventoryAnswer",
+      "consequenceCategories": ["data-inventory", "technical-feasibility", "cost"],
+      "ambiguityHandling": "If data scope references 'all data' without definition, return AMBIGUOUS.",
+      "userAction": "Inventory all data subject to return/destruction."
+    },
+    {
+      "id": "P137",
+      "question": "What format must returned data use?",
+      "category": "R. DATA RETURN / DESTRUCTION",
+      "priority": 137,
+      "description": "Determine required format for data return (native format, standard format, specified format, machine-readable).",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["format requirements", "native format", "standard formats", "specified formats", "documentation"],
+      "possibleEvidenceSources": ["data return clause", "format requirements", "data specifications", "transition provisions", "technical requirements"],
+      "determinationType": "DescriptionAnswer",
+      "consequenceCategories": ["technical-compliance", "migration-cost", "usability"],
+      "ambiguityHandling": "If format is 'agreed format' or 'reasonable format' without specification, return AMBIGUOUS.",
+      "userAction": "Validate technical capability to produce required formats."
+    },
+    {
+      "id": "P138",
+      "question": "What deadline applies?",
+      "category": "R. DATA RETURN / DESTRUCTION",
+      "priority": 138,
+      "description": "Determine the deadline for data return/destruction after trigger (days after termination, specific date, reasonable time).",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["deadline period", "deadline trigger", "extensions", "phased return"],
+      "possibleEvidenceSources": ["data return clause", "data destruction clause", "termination consequences", "transition timeline", "effect of termination"],
+      "determinationType": "PeriodAnswer",
+      "consequenceCategories": ["transition-timeline", "compliance-deadline", "resource-planning"],
+      "ambiguityHandling": "If deadline is 'reasonable time' or 'promptly' without specifics, return AMBIGUOUS.",
+      "userAction": "Calendar data return/destruction deadlines."
+    },
+    {
+      "id": "P139",
+      "question": "Is destruction certification required?",
+      "category": "R. DATA RETURN / DESTRUCTION",
+      "priority": 139,
+      "description": "Determine if certification of destruction must be provided (written certification, third-party certification, audit report).",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["certification requirement", "certification format", "third-party certification", "certification timing", "certification content"],
+      "possibleEvidenceSources": ["data destruction clause", "certification requirements", "destruction verification", "audit provisions", "compliance reporting"],
+      "determinationType": "BooleanAnswer",
+      "consequenceCategories": ["compliance-evidence", "audit-readiness", "vendor-accountability"],
+      "ambiguityHandling": "If certification referenced but format unspecified, return AMBIGUOUS.",
+      "userAction": "Establish destruction certification collection process."
+    },
+    {
+      "id": "P140",
+      "question": "Does the agreement impose exclusivity?",
+      "category": "S. EXCLUSIVITY",
+      "priority": 140,
+      "description": "Determine if any exclusivity restrictions apply (exclusive provider, exclusive territory, exclusive customer).",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["exclusivity language", "exclusivity type", "exclusivity scope", "exclusivity duration"],
+      "possibleEvidenceSources": ["exclusivity clause", "exclusive rights provisions", "territory restrictions", "customer restrictions", "provider restrictions"],
+      "determinationType": "BooleanAnswer",
+      "consequenceCategories": ["market-access", "competitive-strategy", "revenue-concentration"],
+      "ambiguityHandling": "If exclusivity referenced but scope undefined, return AMBIGUOUS.",
+      "userAction": "Assess exclusivity impact on business strategy."
+    },
+    {
+      "id": "P141",
+      "question": "Which party is subject to exclusivity?",
+      "category": "S. EXCLUSIVITY",
+      "priority": 141,
+      "description": "Identify which party is restricted by exclusivity (customer cannot use competitors, vendor cannot serve competitors).",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["restricted party", "exclusivity direction", "mutual exclusivity"],
+      "possibleEvidenceSources": ["exclusivity clause", "exclusive rights grant", "restrictions on customer", "restrictions on vendor"],
+      "determinationType": "PartyAnswer",
+      "consequenceCategories": ["strategic-flexibility", "vendor-lock-in", "market-access"],
+      "ambiguityHandling": "If exclusivity is mutual but asymmetric, return both parties with their restrictions.",
+      "userAction": "Map exclusivity impact on each party's business."
+    },
+    {
+      "id": "P142",
+      "question": "What activities or products are covered by exclusivity?",
+      "category": "S. EXCLUSIVITY",
+      "priority": 142,
+      "description": "Define the scope of exclusivity: specific products, services, technologies, or all competing offerings.",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["exclusivity scope", "covered products/services", "competitive definitions", "technology scope"],
+      "possibleEvidenceSources": ["exclusivity clause", "exclusive scope definitions", "competitive product definitions", "field of use", "territory definitions"],
+      "determinationType": "InventoryAnswer",
+      "consequenceCategories": ["business-scope", "product-strategy", "competitive-analysis"],
+      "ambiguityHandling": "If scope defined by reference to undefined 'competing products', return AMBIGUOUS.",
+      "userAction": "Map exclusivity scope to product/service portfolio."
+    },
+    {
+      "id": "P143",
+      "question": "What geographic scope applies to exclusivity?",
+      "category": "S. EXCLUSIVITY",
+      "priority": 143,
+      "description": "Determine geographic scope of exclusivity (worldwide, specific countries, territories, regions).",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["geographic territory", "countries", "regions", "worldwide", "territory definitions"],
+      "possibleEvidenceSources": ["exclusivity clause", "territory definitions", "geographic scope", "field of use", "license territory"],
+      "determinationType": "DescriptionAnswer",
+      "consequenceCategories": ["geographic-strategy", "expansion-planning", "compliance"],
+      "ambiguityHandling": "If territory references undefined 'territory' or 'region', return AMBIGUOUS.",
+      "userAction": "Map exclusivity territory to business footprint."
+    },
+    {
+      "id": "P144",
+      "question": "What exceptions or carve-outs apply?",
+      "category": "S. EXCLUSIVITY",
+      "priority": 144,
+      "description": "Identify exceptions to exclusivity (existing relationships, specific customers, product categories, channels, de minimis).",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["exception categories", "carve-out descriptions", "pre-existing relationships", "de minimis thresholds", "channel exceptions"],
+      "possibleEvidenceSources": ["exclusivity clause", "exceptions to exclusivity", "carve-outs", "pre-existing rights", "permitted activities"],
+      "determinationType": "InventoryAnswer",
+      "consequenceCategories": ["flexibility", "existing-business", "compliance"],
+      "ambiguityHandling": "Return all identified exceptions with their conditions.",
+      "userAction": "Document exceptions for business planning."
+    },
+    {
+      "id": "P145",
+      "question": "What consequences apply to breach of exclusivity?",
+      "category": "S. EXCLUSIVITY",
+      "priority": 145,
+      "description": "Identify remedies for exclusivity breach (termination, injunctive relief, liquidated damages, lost profits, specific performance).",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["breach remedies", "injunctive relief", "liquidated damages", "termination right", "damages", "specific performance"],
+      "possibleEvidenceSources": ["exclusivity clause", "remedies clause", "breach of exclusivity", "injunctive relief provisions", "liquidated damages"],
+      "determinationType": "ConsequenceAnswer",
+      "consequenceCategories": ["enforcement", "injunctive-risk", "damages-exposure"],
+      "ambiguityHandling": "Return all identified remedies with their conditions and evidence.",
+      "userAction": "Assess exclusivity breach exposure and remedies."
+    },
+    {
+      "id": "P146",
+      "question": "What law governs the agreement?",
+      "category": "T. GOVERNING LAW / DISPUTES",
+      "priority": 146,
+      "description": "Identify the governing law jurisdiction (state, country, federal law).",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["governing law jurisdiction", "choice of law clause", "state/country specification"],
+      "possibleEvidenceSources": ["governing law clause", "choice of law provision", "general provisions", "dispute resolution clause"],
+      "determinationType": "LegalAnswer",
+      "consequenceCategories": ["legal-interpretation", "enforceability", "statutory-rights"],
+      "ambiguityHandling": "If governing law references 'laws of' without state/country, return AMBIGUOUS.",
+      "userAction": "Confirm governing law aligns with legal strategy."
+    },
+    {
+      "id": "P147",
+      "question": "What court or forum has jurisdiction?",
+      "category": "T. GOVERNING LAW / DISPUTES",
+      "priority": 147,
+      "description": "Determine the designated court or forum for disputes (specific court, state/federal courts, exclusive vs non-exclusive).",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["jurisdiction clause", "forum selection", "court designation", "exclusive vs non-exclusive", "venue"],
+      "possibleEvidenceSources": ["jurisdiction clause", "forum selection clause", "dispute resolution clause", "venue provisions", "general provisions"],
+      "determinationType": "LegalAnswer",
+      "consequenceCategories": ["litigation-forum", "convenience", "enforceability"],
+      "ambiguityHandling": "If jurisdiction is non-exclusive or ambiguous, return AMBIGUOUS with the language.",
+      "userAction": "Assess forum convenience and litigation strategy."
+    },
+    {
+      "id": "P148",
+      "question": "What venue applies?",
+      "category": "T. GOVERNING LAW / DISPUTES",
+      "priority": 148,
+      "description": "Identify the specific venue/location for proceedings (county, district, city).",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["venue location", "venue clause", "specific court location"],
+      "possibleEvidenceSources": ["venue clause", "forum selection clause", "jurisdiction clause", "general provisions"],
+      "determinationType": "LegalAnswer",
+      "consequenceCategories": ["litigation-cost", "convenience", "local-counsel"],
+      "ambiguityHandling": "If venue not specified separately from jurisdiction, return NOT_FOUND.",
+      "userAction": "Evaluate venue impact on litigation cost and strategy."
+    },
+    {
+      "id": "P149",
+      "question": "What dispute-resolution mechanism applies?",
+      "category": "T. GOVERNING LAW / DISPUTES",
+      "priority": 149,
+      "description": "Identify the primary dispute resolution mechanism (litigation, arbitration, mediation, escalation).",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["dispute resolution mechanism", "arbitration vs litigation", "mediation requirement", "escalation steps"],
+      "possibleEvidenceSources": ["dispute resolution clause", "arbitration clause", "mediation clause", "escalation provisions", "general provisions"],
+      "determinationType": "LegalAnswer",
+      "consequenceCategories": ["dispute-process", "cost", "timeline", "confidentiality"],
+      "ambiguityHandling": "If multiple mechanisms apply in sequence, return all with sequence.",
+      "userAction": "Align dispute resolution strategy with contractual mechanism."
+    },
+    {
+      "id": "P150",
+      "question": "Is arbitration required?",
+      "category": "T. GOVERNING LAW / DISPUTES",
+      "priority": 150,
+      "description": "Determine if binding arbitration is mandatory for disputes.",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["arbitration requirement", "binding vs non-binding", "arbitration rules", "institution", "opt-out provisions"],
+      "possibleEvidenceSources": ["arbitration clause", "dispute resolution clause", "arbitration agreement", "arbitration rules reference"],
+      "determinationType": "BooleanAnswer",
+      "consequenceCategories": ["dispute-process", "cost", "appeal-rights", "confidentiality"],
+      "ambiguityHandling": "If arbitration is optional or for specific disputes only, return AMBIGUOUS with scope.",
+      "userAction": "Evaluate arbitration vs litigation trade-offs."
+    },
+    {
+      "id": "P151",
+      "question": "Is mediation required?",
+      "category": "T. GOVERNING LAW / DISPUTES",
+      "priority": 151,
+      "description": "Determine if mediation is a mandatory pre-condition to arbitration or litigation.",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["mediation requirement", "mandatory vs optional", "mediation rules", "mediator selection", "timeline"],
+      "possibleEvidenceSources": ["mediation clause", "dispute resolution clause", "escalation provisions", "ADR requirements"],
+      "determinationType": "BooleanAnswer",
+      "consequenceCategories": ["dispute-timeline", "cost", "settlement-opportunity"],
+      "ambiguityHandling": "If mediation referenced but not clearly mandatory, return AMBIGUOUS.",
+      "userAction": "Incorporate mediation into dispute resolution planning."
+    },
+    {
+      "id": "P152",
+      "question": "Are escalation procedures required before formal proceedings?",
+      "category": "T. GOVERNING LAW / DISPUTES",
+      "priority": 152,
+      "description": "Determine if executive escalation, negotiation periods, or other steps are required before formal dispute resolution.",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["escalation steps", "negotiation period", "executive escalation", "timelines", "mandatory vs optional"],
+      "possibleEvidenceSources": ["escalation clause", "dispute resolution clause", "negotiation provisions", "executive escalation", "pre-litigation steps"],
+      "determinationType": "LegalAnswer",
+      "consequenceCategories": ["dispute-timeline", "early-resolution", "relationship-preservation"],
+      "ambiguityHandling": "If escalation steps exist but timelines undefined, return AMBIGUOUS.",
+      "userAction": "Build escalation process into dispute management playbook."
+    },
+    {
+      "id": "P153",
+      "question": "What methods are valid for contractual notices?",
+      "category": "U. NOTICES",
+      "priority": 153,
+      "description": "Identify permitted notice methods (email, certified mail, courier, electronic portal, personal delivery, fax).",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["permitted methods", "method specifications", "electronic notice validity", "portal requirements"],
+      "possibleEvidenceSources": ["notices clause", "notice provisions", "communication provisions", "electronic communications clause", "general provisions"],
+      "determinationType": "NoticesAnswer",
+      "consequenceCategories": ["notice-compliance", "evidence", "timeliness"],
+      "ambiguityHandling": "Return all permitted methods with their specific requirements.",
+      "userAction": "Standardize notice delivery per contractual methods."
+    },
+    {
+      "id": "P154",
+      "question": "Where must notices be sent?",
+      "category": "U. NOTICES",
+      "priority": 154,
+      "description": "Identify required notice addresses for each party (physical address, email, attention line, registered agent).",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["notice addresses", "attention lines", "email addresses", "registered agent", "address change process"],
+      "possibleEvidenceSources": ["notices clause", "notice addresses", "party information", "signature block", "address change provisions"],
+      "determinationType": "NoticesAnswer",
+      "consequenceCategories": ["notice-delivery", "compliance", "address-management"],
+      "ambiguityHandling": "If addresses reference 'address on file' or 'last known address', return AMBIGUOUS.",
+      "userAction": "Maintain current notice addresses for all parties."
+    },
+    {
+      "id": "P155",
+      "question": "Who must receive notices?",
+      "category": "U. NOTICES",
+      "priority": 155,
+      "description": "Identify required recipients (specific officers, legal department, registered agent, all parties).",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["required recipients", "title/role requirements", "department requirements", "copy requirements"],
+      "possibleEvidenceSources": ["notices clause", "recipient requirements", "attention provisions", "copy requirements", "party information"],
+      "determinationType": "PartyAnswer",
+      "consequenceCategories": ["notice-compliance", "internal-routing", "legal-hold"],
+      "ambiguityHandling": "If recipients differ by notice type, return all with notice type attribution.",
+      "userAction": "Route notices to required recipients per contract."
+    },
+    {
+      "id": "P156",
+      "question": "When is a notice deemed received?",
+      "category": "U. NOTICES",
+      "priority": 156,
+      "description": "Determine deemed receipt rules for each notice method (personal delivery = immediate, mail = 3-5 business days, email = upon sending/acknowledgment).",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["deemed receipt rules", "by method", "business day definitions", "acknowledgment requirements", "time zone rules"],
+      "possibleEvidenceSources": ["notices clause", "deemed receipt provisions", "notice effectiveness", "business day definitions", "electronic notice provisions"],
+      "determinationType": "NoticesAnswer",
+      "consequenceCategories": ["notice-effectiveness", "deadline-calculation", "evidence"],
+      "ambiguityHandling": "If deemed receipt rules differ by method, return all with method attribution.",
+      "userAction": "Calculate notice deadlines using deemed receipt rules."
+    },
+    {
+      "id": "P157",
+      "question": "Are different notice rules prescribed for different types of notices?",
+      "category": "U. NOTICES",
+      "priority": 157,
+      "description": "Determine if different notice methods, addresses, or timing apply to different notice types (termination, breach, renewal, invoices, disputes).",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["notice type differentiation", "termination notices", "breach notices", "renewal notices", "invoice notices", "dispute notices"],
+      "possibleEvidenceSources": ["notices clause", "specific notice provisions", "termination notice requirements", "breach notice requirements", "renewal notice requirements"],
+      "determinationType": "NoticesAnswer",
+      "consequenceCategories": ["notice-compliance", "deadline-management", "process-complexity"],
+      "ambiguityHandling": "Return all notice-type-specific rules with their differences.",
+      "userAction": "Build notice-type-specific delivery procedures."
+    },
+    {
+      "id": "P158",
+      "question": "Does the customer have audit rights?",
+      "category": "V. AUDIT",
+      "priority": 158,
+      "description": "Determine if the customer has the right to audit vendor's records, facilities, or compliance.",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["audit right existence", "audit scope", "audit trigger", "frequency limits"],
+      "possibleEvidenceSources": ["audit clause", "audit rights", "compliance audit", "records inspection", "facility access"],
+      "determinationType": "AuditAnswer",
+      "consequenceCategories": ["compliance-verification", "vendor-oversight", "cost-recovery"],
+      "ambiguityHandling": "If audit right exists but scope undefined, return AMBIGUOUS.",
+      "userAction": "Plan audit program if rights exist."
+    },
+    {
+      "id": "P159",
+      "question": "What may be audited?",
+      "category": "V. AUDIT",
+      "priority": 159,
+      "description": "Define the scope of audit: financial records, security controls, compliance, data processing, subcontractors, facilities.",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["audit scope", "records access", "facility access", "system access", "subcontractor audit", "compliance scope"],
+      "possibleEvidenceSources": ["audit clause", "audit scope provisions", "records inspection rights", "facility access", "subcontractor audit rights", "compliance audit"],
+      "determinationType": "AuditAnswer",
+      "consequenceCategories": ["audit-planning", "vendor-cooperation", "scope-limits"],
+      "ambiguityHandling": "If scope is 'all records related to agreement' without specifics, return AMBIGUOUS.",
+      "userAction": "Define audit scope for engagement planning."
+    },
+    {
+      "id": "P160",
+      "question": "How frequently may audits occur?",
+      "category": "V. AUDIT",
+      "priority": 160,
+      "description": "Determine audit frequency limits (annual, upon reasonable notice, once per 12 months, trigger-based).",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["frequency limits", "minimum interval", "trigger-based audits", "extraordinary audit rights"],
+      "possibleEvidenceSources": ["audit clause", "frequency limitations", "audit intervals", "trigger-based audit rights", "extraordinary audit"],
+      "determinationType": "AuditAnswer",
+      "consequenceCategories": ["audit-planning", "vendor-burden", "continuous-monitoring"],
+      "ambiguityHandling": "If frequency is 'reasonable' or 'as needed' without limits, return AMBIGUOUS.",
+      "userAction": "Schedule audits within contractual frequency limits."
+    },
+    {
+      "id": "P161",
+      "question": "Who pays the audit costs?",
+      "category": "V. AUDIT",
+      "priority": 161,
+      "description": "Determine cost allocation: customer bears cost, vendor bears cost if findings exceed threshold, shared, depends on outcome.",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["cost responsibility", "threshold for vendor payment", "cost sharing", "reimbursement conditions"],
+      "possibleEvidenceSources": ["audit clause", "audit cost provisions", "cost allocation", "reimbursement triggers", "material findings"],
+      "determinationType": "AuditAnswer",
+      "consequenceCategories": ["audit-budget", "cost-recovery", "finding-thresholds"],
+      "ambiguityHandling": "If cost allocation depends on undefined 'material' findings, return AMBIGUOUS.",
+      "userAction": "Budget for audit costs per allocation rules."
+    },
+    {
+      "id": "P162",
+      "question": "What notice is required before an audit?",
+      "category": "V. AUDIT",
+      "priority": 162,
+      "description": "Determine advance notice period required before conducting an audit.",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["notice period", "notice content", "notice recipient", "scheduling requirements"],
+      "possibleEvidenceSources": ["audit clause", "audit notice provisions", "advance notice requirements", "scheduling coordination"],
+      "determinationType": "PeriodAnswer",
+      "consequenceCategories": ["audit-planning", "vendor-preparation", "timeline"],
+      "ambiguityHandling": "If notice period undefined ('reasonable notice'), return AMBIGUOUS.",
+      "userAction": "Schedule audits with required advance notice."
+    },
+    {
+      "id": "P163",
+      "question": "What cooperation obligations apply to the audited party?",
+      "category": "V. AUDIT",
+      "priority": 163,
+      "description": "Identify vendor cooperation obligations: access to records, personnel, systems, facilities, explanations, workspace.",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["cooperation scope", "record access", "personnel access", "system access", "facility access", "explanation obligations", "workspace provision"],
+      "possibleEvidenceSources": ["audit clause", "cooperation provisions", "audited party obligations", "access rights", "audit support"],
+      "determinationType": "AuditAnswer",
+      "consequenceCategories": ["vendor-burden", "audit-efficiency", "compliance"],
+      "ambiguityHandling": "Return all identified cooperation obligations with their scope.",
+      "userAction": "Define audit cooperation expectations in engagement letter."
+    },
+    {
+      "id": "P164",
+      "question": "How can the agreement be amended?",
+      "category": "W. AMENDMENTS / CHANGE",
+      "priority": 164,
+      "description": "Identify the amendment mechanism (written agreement, signed amendment, change order, mutual written consent).",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["amendment method", "form requirements", "execution requirements", "change order process"],
+      "possibleEvidenceSources": ["amendment clause", "modification provisions", "change order process", "written agreement requirements", "general provisions"],
+      "determinationType": "AmendmentAnswer",
+      "consequenceCategories": ["change-management", "governance", "compliance"],
+      "ambiguityHandling": "If multiple amendment mechanisms exist, return all with their requirements.",
+      "userAction": "Establish amendment process per contractual requirements."
+    },
+    {
+      "id": "P165",
+      "question": "Who must approve an amendment?",
+      "category": "W. AMENDMENTS / CHANGE",
+      "priority": 165,
+      "description": "Identify required approvals (authorized signatories, executives, board, specific roles, both parties).",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["approval authorities", "signatory requirements", "role requirements", "delegation of authority"],
+      "possibleEvidenceSources": ["amendment clause", "approval provisions", "authorized signatories", "signature blocks", "delegation of authority"],
+      "determinationType": "AmendmentAnswer",
+      "consequenceCategories": ["governance", "approval-workflow", "delegation"],
+      "ambiguityHandling": "If approval authority references 'authorized representative' without definition, return AMBIGUOUS.",
+      "userAction": "Map amendment approval authority matrix."
+    },
+    {
+      "id": "P166",
+      "question": "Must amendments be in writing?",
+      "category": "W. AMENDMENTS / CHANGE",
+      "priority": 166,
+      "description": "Determine if amendments must be in writing (vs. oral, conduct, email).",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["writing requirement", "signed writing", "electronic writing", "oral modification prohibition", "course of conduct"],
+      "possibleEvidenceSources": ["amendment clause", "writing requirement", "no oral modification", "general provisions", "statute of frauds"],
+      "determinationType": "AmendmentAnswer",
+      "consequenceCategories": ["change-control", "evidence", "dispute-prevention"],
+      "ambiguityHandling": "If writing required but 'writing' includes email/electronic, return AMBIGUOUS with the definition.",
+      "userAction": "Enforce written amendment process."
+    },
+    {
+      "id": "P167",
+      "question": "Are electronic amendments or signatures permitted?",
+      "category": "W. AMENDMENTS / CHANGE",
+      "priority": 167,
+      "description": "Determine if electronic signatures and electronic amendments are valid (e-signature clause, UETA/ESIGN compliance).",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["electronic signature permission", "electronic amendment validity", "e-signature clause", "UETA/ESIGN reference", "electronic records"],
+      "possibleEvidenceSources": ["amendment clause", "electronic signatures clause", "general provisions", "e-signature agreement", "electronic records clause"],
+      "determinationType": "AmendmentAnswer",
+      "consequenceCategories": ["process-efficiency", "remote-execution", "legal-validity"],
+      "ambiguityHandling": "If electronic signatures permitted but platform unspecified, return AMBIGUOUS.",
+      "userAction": "Implement approved e-signature process if permitted."
+    },
+    {
+      "id": "P168",
+      "question": "Can individual Order Forms or SOWs modify the governing agreement?",
+      "category": "W. AMENDMENTS / CHANGE",
+      "priority": 168,
+      "description": "Determine if Order Forms, SOWs, or similar documents can modify terms of the master agreement.",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["order form modification right", "SOW precedence", "governing agreement modification", "conflict resolution", "incorporation by reference"],
+      "possibleEvidenceSources": ["order form provisions", "SOW provisions", "precedence clause", "incorporation by reference", "amendment clause", "document hierarchy"],
+      "determinationType": "AmendmentAnswer",
+      "consequenceCategories": ["document-hierarchy", "change-control", "governance"],
+      "ambiguityHandling": "If Order Forms/SOWs can modify but precedence unclear, return AMBIGUOUS.",
+      "userAction": "Establish document hierarchy for conflict resolution."
+    },
+    {
+      "id": "P169",
+      "question": "What document controls when contractual provisions conflict?",
+      "category": "W. AMENDMENTS / CHANGE",
+      "priority": 169,
+      "description": "Identify the precedence hierarchy for conflicting provisions (MSA vs SOW vs Order Form vs Amendment vs Exhibit).",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["precedence hierarchy", "document priority", "conflict resolution rules", "specific vs general", "later vs earlier"],
+      "possibleEvidenceSources": ["precedence clause", "order of precedence", "conflict provisions", "document hierarchy", "amendment hierarchy", "general provisions"],
+      "determinationType": "AmendmentAnswer",
+      "consequenceCategories": ["interpretation", "conflict-resolution", "governance"],
+      "ambiguityHandling": "If precedence rules are circular or incomplete, return AMBIGUOUS.",
+      "userAction": "Apply precedence hierarchy for contract interpretation."
+    },
+    {
+      "id": "P170",
+      "question": "What other material contractual rights, obligations, restrictions, remedies, or financial provisions are expressly present?",
+      "category": "X. OTHER MATERIAL CONTRACTUAL PROVISIONS",
+      "priority": 170,
+      "description": "Open discovery question: identify material provisions not adequately captured by the predefined Priority questions.",
+      "relatedMasterQuestionIds": [],
+      "requiredEvidence": ["material provisions", "unique rights", "unusual obligations", "special remedies", "financial terms", "restrictions"],
+      "possibleEvidenceSources": ["full agreement review", "all clauses", "exhibits", "schedules", "amendments", "side letters"],
+      "determinationType": "OtherProvisionsAnswer",
+      "consequenceCategories": ["completeness", "risk-identification", "custom-provisions"],
+      "ambiguityHandling": "Return all identified material provisions not covered by P001-P169 with materiality rationale.",
+      "userAction": "Review for agreement-specific provisions requiring attention."
     }
   ],
   "categories": [
     {
-      "id": "contractStatus",
-      "name": "Contract Status",
-      "description": "Current contractual standing and active agreements",
+      "id": "A",
+      "name": "CONTRACT IDENTITY",
+      "description": "Core identity and status of the agreement and parties",
       "order": 1
     },
     {
-      "id": "renewal",
-      "name": "Renewal",
-      "description": "Auto-renewal, renewal dates, and notice deadlines",
+      "id": "B",
+      "name": "SCOPE AND DELIVERABLES",
+      "description": "What is being delivered and the boundaries of the engagement",
       "order": 2
     },
     {
-      "id": "termination",
-      "name": "Termination / Cancellation",
-      "description": "Termination rights, notice requirements, and financial consequences",
+      "id": "C",
+      "name": "TERM",
+      "description": "Duration and temporal boundaries of the agreement",
       "order": 3
     },
     {
-      "id": "money",
-      "name": "Money",
-      "description": "Payment obligations, commitments, pricing, and billing consistency",
+      "id": "D",
+      "name": "RENEWAL",
+      "description": "Automatic renewal mechanics and opt-out requirements",
       "order": 4
     },
     {
-      "id": "obligations",
-      "name": "Obligations",
-      "description": "Key obligations for both parties and non-performance consequences",
+      "id": "E",
+      "name": "TERMINATION",
+      "description": "Termination rights, triggers, notice, cure, and consequences",
       "order": 5
     },
     {
-      "id": "risk",
-      "name": "Risk",
-      "description": "Liability, indemnities, security/privacy, and restrictive covenants",
+      "id": "F",
+      "answerContracts": "FEES AND PAYMENT",
+      "description": "Fee structures, payment terms, pricing mechanisms, and financial commitments",
       "order": 6
     },
     {
-      "id": "changes",
-      "name": "Changes / Conflicts",
-      "description": "Amendments, contradictions, precedence, and ambiguities",
+      "id": "G",
+      "name": "OBLIGATIONS",
+      "description": "Material obligations, dependencies, deadlines, and breach consequences",
       "order": 7
     },
     {
-      "id": "amendments",
-      "name": "Amendments",
-      "description": "Amendment history and material changes to key terms",
+      "id": "H",
+      "name": "LIABILITY",
+      "description": "Liability caps, carve-outs, exclusions, and damages limitations",
       "order": 8
     },
     {
-      "id": "conflicts",
-      "name": "Contradictions / Conflicts",
-      "description": "Direct contradictions, overrides, and exceptions across documents",
+      "id": "I",
+      "name": "INDEMNIFICATION",
+      "description": "Indemnification obligations, triggers, procedures, and limitations",
       "order": 9
     },
     {
-      "id": "assignment",
-      "name": "Assignment / Change of Control",
-      "description": "Assignment rights, restrictions, and change of control provisions",
+      "id": "J",
+      "name": "INSURANCE",
+      "description": "Required insurance policies, limits, and compliance requirements",
       "order": 10
     },
     {
-      "id": "subcontracting",
-      "name": "Subcontracting",
-      "description": "Subcontracting rights and flow-down requirements",
+      "id": "K",
+      "name": "INTELLECTUAL PROPERTY",
+      "description": "IP ownership, licensing, restrictions, and post-termination rights",
       "order": 11
     },
     {
-      "id": "insurance",
-      "name": "Insurance",
-      "description": "Required insurance coverage and evidence of compliance",
+      "id": "L",
+      "name": "CONFIDENTIALITY",
+      "description": "Confidential information scope, obligations, exceptions, and post-termination handling",
       "order": 12
     },
     {
-      "id": "forceMajeure",
-      "name": "Force Majeure",
-      "description": "Force majeure events, notice, and consequences",
+      "id": "M",
+      "name": "DATA PRIVACY AND SECURITY",
+      "description": "Data protection roles, security, breach notification, subprocessors, and DPA",
       "order": 13
     },
     {
-      "id": "governingLaw",
-      "name": "Governing Law",
-      "description": "Governing law and jurisdiction",
+      "id": "N",
+      "name": "ASSIGNMENT",
+      "description": "Assignment rights, consent requirements, exceptions, and change of control",
       "order": 14
     },
     {
-      "id": "disputeResolution",
-      "name": "Dispute Resolution",
-      "description": "Dispute resolution mechanism and procedures",
+      "id": "O",
+      "name": "SUBCONTRACTING",
+      "description": "Subcontracting rights, consent, flow-down, and vendor responsibility",
       "order": 15
     },
     {
-      "id": "auditRights",
-      "name": "Audit Rights",
-      "description": "Audit rights, scope, and audit history",
+      "id": "P",
+      "name": "FORCE MAJEURE",
+      "description": "Force majeure events, exclusions, notice, mitigation, and prolonged FM consequences",
       "order": 16
     },
     {
-      "id": "transition",
-      "name": "Transition / Exit Assistance",
-      "description": "Transition obligations, data return, and wind-down commitments",
+      "id": "Q",
+      "name": "WARRANTIES",
+      "description": "Warranties, disclaimers, durations, and remedies for breach",
       "order": 17
     },
     {
-      "id": "warranties",
-      "name": "Warranties / Representations",
-      "description": "Express warranties, representations, and disclaimers",
+      "id": "R",
+      "name": "DATA RETURN / DESTRUCTION",
+      "description": "Data return and destruction triggers, scope, format, deadlines, and certification",
       "order": 18
     },
     {
-      "id": "dataReturn",
-      "name": "Data Return / Deletion",
-      "description": "Data return and deletion obligations on exit",
+      "id": "S",
+      "name": "EXCLUSIVITY",
+      "description": "Exclusivity restrictions, scope, territory, exceptions, and breach consequences",
       "order": 19
     },
     {
-      "id": "exclusivity",
-      "name": "Exclusivity / Material Commitments",
-      "description": "Exclusivity, non-compete, and material commitment restrictions",
+      "id": "T",
+      "name": "GOVERNING LAW / DISPUTES",
+      "description": "Governing law, jurisdiction, venue, arbitration, mediation, and escalation",
       "order": 20
     },
     {
-      "id": "completeness",
-      "name": "Completeness / Missing Information",
-      "description": "Document coverage assessment and actionable next steps",
+      "id": "U",
+      "name": "NOTICES",
+      "description": "Notice methods, addresses, recipients, deemed receipt, and type-specific rules",
       "order": 21
+    },
+    {
+      "id": "V",
+      "name": "AUDIT",
+      "description": "Customer audit rights, scope, frequency, costs, notice, and cooperation",
+      "order": 22
+    },
+    {
+      "id": "W",
+      "name": "AMENDMENTS / CHANGE",
+      "description": "Amendment methods, approvals, writing requirements, electronic signatures, and precedence",
+      "order": 23
+    },
+    {
+      "id": "X",
+      "name": "OTHER MATERIAL CONTRACTUAL PROVISIONS",
+      "description": "Open discovery for material provisions not covered by predefined questions",
+      "order": 24
     }
   ]
 }

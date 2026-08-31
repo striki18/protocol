@@ -22,3 +22,11 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Temporary/generated artifacts
+$null
+temp_test/
+__pycache__/
+*.pyc
+.pytest_cache/
+dist/

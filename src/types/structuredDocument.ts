@@ -9,6 +9,65 @@ import type { DocumentRecord } from './index';
  * This does NOT replace DocumentRecord - it extends it with parsed content.
  */
 
+// ============================================
+// BASE VALUE TYPES (used by answer schemas for validation)
+// ============================================
+
+export interface Evidence {
+  documentRecordId: string;
+  structuredDocumentId: string;
+  elementId: string;
+  pageNumber: number;
+  sectionPath?: string;
+  sourceText: string;
+  charStart?: number;
+  charEnd?: number;
+  bbox?: {
+    l: number;
+    t: number;
+    r: number;
+    b: number;
+    coordSystem: 'normalized' | 'points';
+  };
+  readingOrder: number;
+}
+
+export interface Party {
+  name: string;
+  role?: string;
+  entityType?: 'individual' | 'corporation' | 'llc' | 'partnership' | 'government' | 'other';
+  jurisdiction?: string;
+  address?: string;
+  signatory?: string;
+  title?: string;
+}
+
+export interface MonetaryValue {
+  amount: number;
+  currency: string;
+}
+
+export interface DurationValue {
+  value: number;
+  unit: 'days' | 'weeks' | 'months' | 'years' | 'business-days' | 'custom';
+  customUnit?: string;
+}
+
+export interface DateValue {
+  date: string; // ISO 8601 format
+  precision: 'day' | 'month' | 'year' | 'exact';
+}
+
+export interface Condition {
+  description: string;
+  evidence: Evidence[];
+}
+
+export interface Exception {
+  description: string;
+  evidence: Evidence[];
+}
+
 export type StructuredElementType = 
   | 'heading' 
   | 'paragraph' 
